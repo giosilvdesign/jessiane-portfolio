@@ -3,8 +3,8 @@ import { defineConfig } from 'astro/config';
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
-  // TODO: troque pelo domínio final quando publicar (usado em canonical e Open Graph)
-  site: 'https://jessianebarros.com.br',
+  // Domínio publicado (usado em canonical e Open Graph); troque se usar domínio próprio
+  site: 'https://jessianebarros.pages.dev',
   trailingSlash: 'ignore',
   build: {
     inlineStylesheets: 'auto',
