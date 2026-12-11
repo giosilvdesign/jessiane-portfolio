@@ -4,7 +4,6 @@
  * A Três cards com ícones por habilidade + faixa de ferramentas
  * B Abas com habilidades em chips
  * C Órbita: habilidades girando em volta da foto
- * D Tela de apps: cada habilidade é um ícone de app
  */
 import { Image } from 'astro:assets';
 import portrait from '../../assets/jessiane.jpg';
@@ -12,7 +11,7 @@ import Icon, { type IconName } from '../ui/Icon.astro';
 import { experience, marqueeWords, skills } from '../../data/site';
 
 interface Props {
-  v?: 'A' | 'B' | 'C' | 'D';
+  v?: 'A' | 'B' | 'C';
   anchor?: boolean;
 }
 const { v = 'A', anchor = true } = Astro.props;
@@ -186,48 +185,6 @@ const eduIcons: IconName[] = ['instagram', 'target', 'video', 'image'];
               </li>
             ))}
           </ul>
-        </div>
-      )
-    }
-
-    {
-      v === 'D' && (
-        <div class="d reveal">
-          <div class="d__phone">
-            <div class="d__status mono">
-              <span>09:41</span>
-              <span>
-                <Icon name="wifi" size={14} />
-                <Icon name="battery" size={16} />
-              </span>
-            </div>
-            {skills.map((g, gi) => (
-              <div class="d__group">
-                <span class="mono">{g.title}</span>
-                <ul role="list" class="d__apps">
-                  {g.items.map((it, j) => (
-                    <li style={`--j:${j + gi * 3}`}>
-                      <span class:list={['d__app', `g${gi}`]}>
-                        <Icon name={iconFor(it)} />
-                        {gi === 1 && j === 0 && <span class="d__badge">3</span>}
-                      </span>
-                      <span class="d__lbl">{short(it)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <div class="d__dock">
-              {groupIcons.map((ic, i) => (
-                <span class:list={['d__app', `g${i}`]}>
-                  <Icon name={ic} />
-                </span>
-              ))}
-              <span class="d__app d__app--me">
-                <Image src={portrait} alt="" width={80} height={80} />
-              </span>
-            </div>
-          </div>
         </div>
       )
     }
@@ -608,116 +565,6 @@ const eduIcons: IconName[] = ['instagram', 'target', 'video', 'image'];
     .c {
       grid-template-columns: 1.3fr 1fr;
     }
-  }
-
-  /* ---------- D: tela de apps ---------- */
-  .d {
-    display: grid;
-    place-items: center;
-    padding: clamp(24px, 4vw, 56px) 0;
-    border-radius: var(--r-l);
-    background: radial-gradient(60% 70% at 50% 40%, var(--pink-soft), transparent 70%), var(--lilac);
-  }
-  .d__phone {
-    display: grid;
-    gap: 18px;
-    width: min(100%, 420px);
-    padding: 16px 20px 14px;
-    border-radius: 44px;
-    border: 8px solid var(--night);
-    background: linear-gradient(170deg, var(--violet-700), var(--night-2) 70%);
-    color: #fff;
-    box-shadow: 0 40px 80px -30px rgb(22 0 37 / 0.6);
-  }
-  .d__status {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.7rem;
-  }
-  .d__status span:last-child {
-    display: inline-flex;
-    gap: 6px;
-  }
-  .d__group > .mono {
-    display: block;
-    margin-bottom: 10px;
-    font-size: 0.58rem;
-    opacity: 0.7;
-  }
-  .d__apps {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px 10px;
-  }
-  .d__apps li {
-    display: grid;
-    justify-items: center;
-    gap: 6px;
-    animation: app-in 0.6s cubic-bezier(0.34, 1.6, 0.64, 1) both;
-    animation-delay: calc(var(--j) * 50ms + 200ms);
-  }
-  @keyframes app-in {
-    from {
-      opacity: 0;
-      scale: 0.6;
-    }
-  }
-  .d__app {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 54px;
-    height: 54px;
-    border-radius: 15px;
-    background: var(--g);
-    color: var(--g-ink);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
-    transition: scale 0.4s cubic-bezier(0.34, 1.8, 0.64, 1);
-  }
-  .d__app.g1 {
-    background: #fff;
-    color: var(--violet-700);
-  }
-  .d__apps li:hover .d__app {
-    scale: 1.12;
-  }
-  .d__badge {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--hot);
-    color: #fff;
-    font-size: 0.62rem;
-    font-weight: 700;
-  }
-  .d__lbl {
-    max-width: 76px;
-    font-size: 0.6rem;
-    line-height: 1.2;
-    text-align: center;
-    opacity: 0.92;
-  }
-  .d__dock {
-    display: flex;
-    justify-content: space-around;
-    padding: 10px;
-    border-radius: 26px;
-    background: rgb(255 255 255 / 0.16);
-    backdrop-filter: blur(10px);
-  }
-  .d__app--me {
-    overflow: hidden;
-    padding: 0;
-  }
-  .d__app--me :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
   /* ---------- Experiência ---------- */

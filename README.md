@@ -2,7 +2,7 @@
 
 **Conceito:** "dashboard vivo", inspirado em "inspiração de seções.pdf": tags em fonte mono, marca-texto nas palavras-chave, botões-pílula com badge "+1" no hover, cartões de notificação flutuantes e ilustrações animadas em CSS/SVG (sem GIFs externos). Seções intercaladas em roxo e branco: Hero (roxo), Diferencial (branco), Sobre (roxo), Projetos (branco), Método (roxo), Competências (branco), Contato (roxo). O nome "Jessiane" é um lettering autoral em SVG (`src/components/NameMark.astro`); o logo com "Barros" está em `src/components/Logo.astro`.
 
-**Versões:** cada uma das 7 seções tem 4 versões (A, B, C, D) em `src/components/sections/`. Compare em `/versoes` (seletor no canto de cada seção; a escolha fica no endereço) e troque a letra em `src/pages/index.astro` (ex.: `<Hero v="B" />` para a moldura do Instagram).
+**Versões:** as seções têm as versões escolhidas (Hero A·B·C, Diferencial A·B, Sobre A·D, Projetos B·C·D, Método A·B, Competências A·B·C, Contato A·C) e o rodapé tem A e C, em `src/components/`. Compare em `/versoes` (seletor no canto de cada seção; a escolha fica no endereço) e troque a letra em `src/pages/index.astro` (ex.: `<Hero v="B" />` para a moldura do Instagram).
 
 ## Rodando o projeto
 
@@ -26,7 +26,7 @@ src/
   data/cases.ts              os 5 cases (a home e as páginas /cases/[slug] se atualizam sozinhas)
   components/sections/       Hero · Sobre · Metodo · Projetos · Competencias · Contato (prop v="A"|"B"|"C"|"D")
   components/                Header · Footer · CaseCover
-  pages/versoes.astro        comparação das 28 versões
+  pages/versoes.astro        comparação das versões escolhidas
   pages/cases/[slug].astro   página de cada case
   styles/global.css          tokens, tipografia, revelações, cursor
 ```

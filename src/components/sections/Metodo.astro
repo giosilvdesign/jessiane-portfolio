@@ -1,22 +1,70 @@
 ---
 /**
  * Método — fundo roxo. Versões:
- * A Ciclo: órbita com as 5 etapas; a etapa ativa passeia sozinha
- * B Cards com ícone e linha de conexão animada
- * C Número fixo + anel de progresso que acompanha o scroll
- * D Quadro de tarefas: as etapas vão sendo concluídas
+ * A Ciclo guiado: as 5 etapas nomeadas no círculo; ao lado, o cartão da
+ *   etapa escolhida (fase, pergunta-chave, o que faço e o que sai dali).
+ *   Só avança quando a pessoa clica: nada muda enquanto ela lê.
+ * B Infográfico: fluxo com ícones grandes, fases agrupadas por chave
+ *   e a seta de retorno que fecha o ciclo.
  */
-import Btn from '../ui/Btn.astro';
-import Icon from '../ui/Icon.astro';
+import Icon, { type IconName } from '../ui/Icon.astro';
 import { approach } from '../../data/site';
 
 interface Props {
-  v?: 'A' | 'B' | 'C' | 'D';
+  v?: 'A' | 'B';
   anchor?: boolean;
 }
 const { v = 'A', anchor = true } = Astro.props;
-const icons = ['search', 'eye', 'route', 'zap', 'trend'] as const;
-const steps = approach.steps.map((s, i) => ({ ...s, icon: icons[i] }));
+
+// As três fases vêm do fechamento do texto do método
+const phases = [
+  { name: 'Estratégia', verb: 'para direcionar', from: 0, to: 2, tone: 'str' },
+  { name: 'Execução', verb: 'para colocar em prática', from: 3, to: 3, tone: 'exe' },
+  { name: 'Análise', verb: 'para continuar melhorando', from: 4, to: 4, tone: 'ana' },
+] as const;
+const phaseOf = (i: number) => phases.find((p) => i >= p.from && i <= p.to)!;
+
+const extra: { icon: IconName; q: string; short: string; outs: [IconName, string][] }[] = [
+  {
+    icon: 'search',
+    q: 'Qual é o negócio e o momento dele?',
+    short: 'Negócio, produto, público e momento da empresa.',
+    outs: [['brief', 'Negócio e produto'], ['users', 'Público'], ['clock', 'Momento da empresa']],
+  },
+  {
+    icon: 'eye',
+    q: 'Onde estão os desafios e as oportunidades?',
+    short: 'Cenário, desafios e oportunidades.',
+    outs: [['compass', 'Cenário'], ['filter', 'Desafios'], ['sparkle', 'Oportunidades']],
+  },
+  {
+    icon: 'route',
+    q: 'O que dizer, para quem e por onde?',
+    short: 'Objetivos, mensagens e ações com propósito.',
+    outs: [['target', 'Objetivos'], ['megaphone', 'Mensagens'], ['layers', 'Plano de ações']],
+  },
+  {
+    icon: 'zap',
+    q: 'Como colocar o plano em prática?',
+    short: 'Comunicação, conteúdo, marca e mídia paga.',
+    outs: [['pen', 'Conteúdo'], ['package', 'Projetos de marca'], ['monitor', 'Mídia paga']],
+  },
+  {
+    icon: 'trend',
+    q: 'O que os resultados estão mostrando?',
+    short: 'Dados, desempenho e ajustes.',
+    outs: [['chart', 'Métricas'], ['gauge', 'Desempenho'], ['loop', 'Próximos passos']],
+  },
+];
+const steps = approach.steps.map((s, i) => ({ ...s, ...extra[i], phase: phaseOf(i) }));
+const N = steps.length;
+
+// posições no círculo (em %), a partir do topo, sentido horário
+const R = 40;
+const at = (k: number) => {
+  const a = (k / N) * Math.PI * 2 - Math.PI / 2;
+  return { x: +(50 + Math.cos(a) * R).toFixed(2), y: +(50 + Math.sin(a) * R).toFixed(2), deg: +((a * 180) / Math.PI + 90).toFixed(1) };
+};
 ---
 
 <section class:list={['sec t-roxo met', `met--${v.toLowerCase()}`]} id={anchor ? 'metodo' : undefined}>
@@ -35,52 +83,128 @@ const steps = approach.steps.map((s, i) => ({ ...s, icon: icons[i] }));
       </div>
       <div class="head__r reveal" style="--d:2">
         <p>{approach.intro} Cada iniciativa ensina algo, e o aprendizado alimenta a próxima.</p>
-        <span class="mono met__close">{approach.closing.join(' ')}</span>
+        <ul role="list" class="met__legend">
+          {
+            phases.map((p) => (
+              <li class={`ph-${p.tone}`}>
+                <i /> <b>{p.name}</b> {p.verb}
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
 
     {
       v === 'A' && (
         <div class="a" data-cycle>
-          <div class="orbit reveal" aria-hidden="true">
-            <svg class="orbit__ring" viewBox="0 0 400 400">
-              <circle cx="200" cy="200" r="170" />
-              <circle cx="200" cy="200" r="170" class="orbit__arc" pathLength="100" />
+          <div class="cyc reveal">
+            <svg class="cyc__ring" viewBox="0 0 400 400" aria-hidden="true">
+              <circle cx="200" cy="200" r="160" class="cyc__track" />
+              <circle cx="200" cy="200" r="160" class="cyc__arc" pathLength="100" data-arc />
             </svg>
-            {steps.map((s, i) => {
-              const ang = (i / steps.length) * Math.PI * 2 - Math.PI / 2;
+            {Array.from({ length: N }, (_, k) => {
+              const p = at(k + 0.5);
               return (
-                <button
-                  type="button"
-                  class:list={['orbit__node', i === 0 && 'is-on']}
-                  style={`--x:${50 + Math.cos(ang) * 42.5}%;--y:${50 + Math.sin(ang) * 42.5}%`}
-                  data-step={i}
-                  tabindex="-1"
-                >
-                  <Icon name={s.icon} />
-                  <span class="mono">{s.n}</span>
-                </button>
+                <span class="cyc__chev" style={`--x:${p.x}%;--y:${p.y}%;--r:${p.deg}deg`} aria-hidden="true">
+                  <Icon name="arrow-right" size={14} />
+                </span>
               );
             })}
-            <div class="orbit__core">
-              <Icon name="loop" size={26} />
+            <div class="cyc__core" aria-hidden="true">
+              <span class="mono">etapa</span>
+              <span class="cyc__n" data-core-n>
+                01
+              </span>
+              <span class="cyc__ph" data-core-ph>
+                {steps[0].phase.name}
+              </span>
             </div>
-          </div>
-          <div class="a__panel">
-            <ol role="list" class="a__list">
-              {steps.map((s, i) => (
-                <li class:list={[i === 0 && 'is-on']} data-item={i}>
-                  <button type="button" data-step={i}>
-                    <span class="mono">{s.n}</span>
-                    <b>{s.title}</b>
-                    <span class="a__bar">
-                      <i />
+            <div class="cyc__nodes" role="tablist" aria-label="Etapas do método">
+              {steps.map((s, i) => {
+                const p = at(i);
+                return (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`met-tab-${i}`}
+                    aria-selected={i === 0 ? 'true' : 'false'}
+                    aria-controls={`met-panel-${i}`}
+                    tabindex={i === 0 ? 0 : -1}
+                    class:list={['cyc__node', `ph-${s.phase.tone}`, i === 0 && 'is-on']}
+                    style={`--x:${p.x}%;--y:${p.y}%`}
+                    data-step={i}
+                  >
+                    <span class="cyc__dot">
+                      <Icon name={s.icon} />
+                      <span class="cyc__done">
+                        <Icon name="check" size={12} />
+                      </span>
+                    </span>
+                    <span class="cyc__lbl">
+                      <span class="mono">{s.n}</span>
+                      {s.title}
                     </span>
                   </button>
-                  <p>{s.text}</p>
-                </li>
-              ))}
-            </ol>
+                );
+              })}
+            </div>
+          </div>
+
+          <div class="a__side">
+            {steps.map((s, i) => (
+              <article
+                class:list={['a__card', `ph-${s.phase.tone}`]}
+                id={`met-panel-${i}`}
+                role="tabpanel"
+                aria-labelledby={`met-tab-${i}`}
+                hidden={i !== 0}
+                data-panel={i}
+              >
+                <div class="a__meta">
+                  <span class="a__phase">
+                    <i /> {s.phase.name} · {s.phase.verb}
+                  </span>
+                  <span class="mono">
+                    Etapa {s.n} de 0{N}
+                  </span>
+                </div>
+                <div class="a__title">
+                  <span class="a__ic">
+                    <Icon name={s.icon} size={26} />
+                  </span>
+                  <h3>{s.title}</h3>
+                </div>
+                <p class="a__q">“{s.q}”</p>
+                <p class="a__text">{s.text}</p>
+                <div class="a__outs">
+                  <span class="mono">O que sai daqui</span>
+                  <ul role="list">
+                    {s.outs.map(([ic, label]) => (
+                      <li>
+                        <Icon name={ic} size={16} /> {label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            ))}
+            <div class="a__nav">
+              <button type="button" class="a__arrow" data-prev aria-label="Etapa anterior">
+                <Icon name="arrow-right" size={18} />
+              </button>
+              <span class="a__dots" aria-hidden="true">
+                {steps.map((_, i) => (
+                  <i class:list={[i === 0 && 'on']} />
+                ))}
+              </span>
+              <button type="button" class="a__next" data-next>
+                <span data-next-label>Próxima: {steps[1].title}</span>
+                <span class="a__arrow">
+                  <Icon name="arrow-right" size={18} />
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       )
@@ -89,96 +213,64 @@ const steps = approach.steps.map((s, i) => ({ ...s, icon: icons[i] }));
     {
       v === 'B' && (
         <div class="b">
-          <svg class="b__line" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 10 H1000" />
-          </svg>
-          <ol role="list" class="b__grid">
+          <div class="b__phases" aria-hidden="true">
+            {phases.map((p) => (
+              <div class={`b__phase ph-${p.tone}`} style={`--from:${p.from + 1};--to:${p.to + 2}`}>
+                <b>{p.name}</b>
+                <span class="mono">{p.verb}</span>
+              </div>
+            ))}
+          </div>
+
+          <ol role="list" class="b__flow">
             {steps.map((s, i) => (
-              <li class="b__card reveal" style={`--d:${i}`}>
-                <div class="b__top">
-                  <span class="ico">
-                    <Icon name={s.icon} />
+              <li class:list={['b__step', `ph-${s.phase.tone}`]} style={`--d:${i}`}>
+                <div class="b__node pop" style={`--d:${i * 1.5}`}>
+                  <span class="b__circle">
+                    <Icon name={s.icon} size={30} />
                   </span>
-                  <span class="mono">{s.n}/05</span>
+                  <span class="b__num">{s.n}</span>
                 </div>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
+                {i < N - 1 && (
+                  <span class="b__link" aria-hidden="true">
+                    <i />
+                  </span>
+                )}
+                <div class="b__body reveal" style={`--d:${i * 1.5 + 1}`}>
+                  <span class="b__chip">{s.phase.name}</span>
+                  <h3>{s.title}</h3>
+                  <p class="b__q">{s.q}</p>
+                  <ul role="list" class="b__outs">
+                    {s.outs.map(([ic, label]) => (
+                      <li>
+                        <span>
+                          <Icon name={ic} size={14} />
+                        </span>
+                        {label}
+                      </li>
+                    ))}
+                  </ul>
+                  <details class="b__more">
+                    <summary>
+                      Ver detalhes <Icon name="plus" size={14} />
+                    </summary>
+                    <p>{s.text}</p>
+                  </details>
+                </div>
               </li>
             ))}
           </ol>
-        </div>
-      )
-    }
 
-    {
-      v === 'C' && (
-        <div class="c" data-sticky-steps>
-          <div class="c__aside" aria-hidden="true">
-            <div class="c__ring">
-              <svg viewBox="0 0 200 200">
-                <circle cx="100" cy="100" r="88" />
-                <circle cx="100" cy="100" r="88" class="c__prog" pathLength="100" data-prog />
-              </svg>
-              <span class="num" data-num>
-                01
-              </span>
-            </div>
-            <span class="c__name" data-name>
-              {steps[0].title}
+          <div class="b__loop reveal" style="--d:8">
+            <svg viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M855 4 C855 50 838 60 790 60 L88 60 C52 60 39 50 39 10" />
+            </svg>
+            <span class="b__loopArrow" aria-hidden="true">
+              <Icon name="arrow-down" size={16} />
             </span>
-          </div>
-          <ol role="list" class="c__list">
-            {steps.map((s) => (
-              <li class="c__step" data-step={s.n} data-title={s.title}>
-                <span class="ico">
-                  <Icon name={s.icon} />
-                </span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )
-    }
-
-    {
-      v === 'D' && (
-        <div class="panel panel--night d reveal" data-board>
-          <div class="d__top">
-            <span class="mono">
-              <i /> Projeto em andamento
+            <span class="b__loopLabel">
+              <Icon name="loop" size={16} /> O que aprendo em <b>Acompanhar</b> volta para <b>Compreender</b>
             </span>
-            <span class="d__pct">
-              <b data-pct>0</b>% concluído
-            </span>
-          </div>
-          <span class="d__track">
-            <i data-track />
-          </span>
-          <ol role="list" class="d__tasks">
-            {steps.map((s, i) => (
-              <li class="d__task" data-task={i}>
-                <span class="d__check">
-                  <Icon name="check" size={16} />
-                </span>
-                <span class="d__txt">
-                  <b>{s.title}</b>
-                  <span>{s.text}</span>
-                </span>
-                <span class="d__st mono">
-                  <span class="d__todo">A fazer</span>
-                  <span class="d__doing">Em andamento</span>
-                  <span class="d__done">Concluído</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <div class="d__foot">
-            <span>E então o ciclo recomeça, com o que foi aprendido.</span>
-            <Btn href="#contato" icon="chat" size="sm">
-              Começar um projeto
-            </Btn>
           </div>
         </div>
       )
@@ -187,585 +279,788 @@ const steps = approach.steps.map((s, i) => ({ ...s, icon: icons[i] }));
 </section>
 
 <style>
-  .met__close {
-    max-width: 40ch;
-    color: var(--pink-soft);
-    line-height: 1.7;
+  /* cores por fase */
+  .ph-str {
+    --ph: var(--pink-soft);
+    --ph-ink: var(--night);
+  }
+  .ph-exe {
+    --ph: #ff6bd5;
+    --ph-ink: var(--night);
+  }
+  .ph-ana {
+    --ph: #b98cff;
+    --ph-ink: var(--night);
   }
 
-  /* ---------- A: ciclo ---------- */
+  .met__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .met__legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: var(--text-soft);
+  }
+  .met__legend b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .met__legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ph);
+  }
+
+  /* ---------- A: ciclo guiado ---------- */
   .a {
     display: grid;
-    gap: 48px;
+    gap: 40px;
     align-items: center;
   }
-  .orbit {
+  .cyc {
     position: relative;
-    width: min(100%, 480px);
+    width: min(100%, 540px);
     aspect-ratio: 1;
-    justify-self: center;
+    margin-inline: auto;
   }
-  .orbit__ring {
+  .cyc__ring {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    rotate: -90deg;
   }
-  .orbit__ring circle {
+  .cyc__ring circle {
     fill: none;
-    stroke: var(--line);
-    stroke-width: 1.5;
-    stroke-dasharray: 3 6;
+    stroke-width: 2;
   }
-  .orbit__ring .orbit__arc {
+  .cyc__track {
+    stroke: rgb(253 248 244 / 0.14);
+    stroke-dasharray: 2 6;
+  }
+  .cyc__arc {
     stroke: var(--pink-soft);
-    stroke-width: 3;
-    stroke-dasharray: var(--arc, 20) 100;
+    stroke-width: 3 !important;
     stroke-linecap: round;
-    transform: rotate(-90deg);
-    transform-origin: center;
-    transition: stroke-dasharray 0.9s var(--ease-out);
-    filter: drop-shadow(0 0 8px rgb(245 207 249 / 0.6));
+    stroke-dasharray: 0 100;
+    transition: stroke-dasharray 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+    filter: drop-shadow(0 0 6px rgb(245 207 249 / 0.6));
   }
-  .orbit__node {
+  .cyc__chev {
     position: absolute;
     left: var(--x);
     top: var(--y);
     display: grid;
     place-items: center;
-    gap: 2px;
-    width: 74px;
-    height: 74px;
+    width: 22px;
+    height: 22px;
     translate: -50% -50%;
+    rotate: var(--r);
     border-radius: 50%;
-    background: var(--night);
-    border: 1px solid var(--line);
-    color: var(--cream);
-    transition:
-      background-color 0.5s,
-      color 0.5s,
-      scale 0.6s cubic-bezier(0.34, 1.6, 0.64, 1);
+    background: var(--bg);
+    color: rgb(253 248 244 / 0.45);
   }
-  .orbit__node .mono {
-    font-size: 0.58rem;
-    opacity: 0.6;
-  }
-  .orbit__node.is-on {
-    background: var(--pink-soft);
-    color: var(--night);
-    scale: 1.18;
-    box-shadow: 0 0 0 10px rgb(245 207 249 / 0.12);
-  }
-  .orbit__core {
+  .cyc__core {
     position: absolute;
-    left: 50%;
-    top: 50%;
+    inset: 31%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, rgb(245 207 249 / 0.16), rgb(245 207 249 / 0.04) 70%);
+    border: 1px solid rgb(245 207 249 / 0.18);
+    text-align: center;
+  }
+  .cyc__core .mono {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-soft);
+  }
+  .cyc__n {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 700;
+    font-size: clamp(2.6rem, 6vw, 4rem);
+    line-height: 1;
+    color: var(--pink-soft);
+  }
+  .cyc__ph {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .cyc__node {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: -50% -32px;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    width: 128px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .cyc__dot {
+    position: relative;
     display: grid;
     place-items: center;
-    width: 30%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
-    background: rgb(253 248 244 / 0.05);
-    border: 1px solid var(--line);
+    background: var(--night);
+    border: 1.5px solid rgb(253 248 244 / 0.2);
+    color: var(--text);
+    transition:
+      background-color 0.35s,
+      color 0.35s,
+      border-color 0.35s,
+      transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.35s;
+  }
+  .cyc__node:hover .cyc__dot {
+    border-color: var(--ph);
+    transform: scale(1.06);
+  }
+  .cyc__node.is-on .cyc__dot {
+    background: var(--ph);
+    border-color: var(--ph);
+    color: var(--ph-ink);
+    transform: scale(1.14);
+    box-shadow:
+      0 0 0 8px rgb(245 207 249 / 0.12),
+      0 12px 30px -10px var(--ph);
+  }
+  .cyc__done {
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ph);
+    color: var(--ph-ink);
+    border: 2px solid var(--bg);
+    scale: 0;
+    transition: scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .cyc__node.is-done .cyc__done {
+    scale: 1;
+  }
+  .cyc__lbl {
+    display: grid;
+    gap: 1px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgb(22 0 37 / 0.7);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .cyc__lbl .mono {
+    font-size: 0.66rem;
+    color: var(--text-soft);
+  }
+  .cyc__node:focus-visible {
+    outline: none;
+  }
+  .cyc__node:focus-visible .cyc__dot {
+    outline: 2px solid var(--pink-soft);
+    outline-offset: 4px;
+  }
+
+  .a__side {
+    display: grid;
+    gap: 16px;
+  }
+  .a__card {
+    display: grid;
+    gap: 18px;
+    padding: clamp(22px, 3vw, 36px);
+    border-radius: 26px;
+    background: var(--cream);
+    color: var(--night);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+    animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+  .a__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+  }
+  .a__meta .mono {
+    font-size: 0.72rem;
+    color: rgb(22 0 37 / 0.55);
+  }
+  .a__phase {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--night);
+    color: var(--cream);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+  .a__phase i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ph);
+  }
+  .a__title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .a__ic {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--night);
     color: var(--pink-soft);
-    animation: spin 14s linear infinite;
+    flex: none;
+  }
+  .a__title h3 {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: clamp(1.9rem, 1rem + 2.4vw, 2.8rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .a__q {
+    padding: 14px 16px;
+    border-left: 4px solid var(--magenta);
+    border-radius: 4px 14px 14px 4px;
+    background: rgb(245 207 249 / 0.6);
+    font-size: clamp(1.05rem, 0.9rem + 0.5vw, 1.25rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .a__text {
+    color: rgb(22 0 37 / 0.72);
+    line-height: 1.6;
+  }
+  .a__outs {
+    display: grid;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px dashed rgb(22 0 37 / 0.18);
+  }
+  .a__outs .mono {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgb(22 0 37 / 0.55);
+  }
+  .a__outs ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .a__outs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgb(22 0 37 / 0.1);
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+  .a__outs li :global(svg) {
+    color: var(--violet);
+  }
+  .a__nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .a__arrow {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    color: var(--text);
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+  [data-prev] {
+    rotate: 180deg;
+  }
+  [data-prev]:hover {
+    background: rgb(253 248 244 / 0.1);
+  }
+  .a__dots {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+  }
+  .a__dots i {
+    flex: 1;
+    max-width: 44px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgb(253 248 244 / 0.18);
+    transition: background-color 0.4s;
+  }
+  .a__dots i.on {
+    background: var(--pink-soft);
+  }
+  .a__next {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 5px 5px 18px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--night);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background-color 0.3s;
+  }
+  .a__next .a__arrow {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    background: var(--night);
+    color: var(--pink-soft);
+    transition: translate 0.3s;
+  }
+  .a__next:hover .a__arrow {
+    translate: 3px 0;
+  }
+  @media (max-width: 560px) {
+    .cyc__node {
+      width: 92px;
+      translate: -50% -24px;
+    }
+    .cyc__dot {
+      width: 48px;
+      height: 48px;
+    }
+    .cyc__lbl {
+      font-size: 0.76rem;
+      padding: 3px 6px;
+    }
+    .cyc__chev {
+      display: none;
+    }
+    [data-next-label] {
+      display: none;
+    }
+    .a__next {
+      padding-left: 5px;
+    }
+  }
+  @media (min-width: 1000px) {
+    .a {
+      grid-template-columns: 1fr 1fr;
+      gap: 5vw;
+    }
+  }
+
+  /* ---------- B: infográfico ---------- */
+  .b {
+    --cols: 5;
+  }
+  .b__phases {
+    display: none;
+  }
+  .b__flow {
+    display: grid;
+    gap: 0;
+  }
+  .b__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    column-gap: 18px;
+    padding-bottom: 34px;
+  }
+  .b__node {
+    position: relative;
+    z-index: 1;
+    width: 76px;
+    height: 76px;
+  }
+  .b__circle {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--ph);
+    color: var(--ph-ink);
+    box-shadow:
+      0 0 0 7px rgb(245 207 249 / 0.1),
+      0 18px 34px -14px var(--ph);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .b__step:hover .b__circle {
+    transform: scale(1.08) rotate(-6deg);
+  }
+  .b__num {
+    position: absolute;
+    right: -6px;
+    top: -6px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--night);
+    border: 2px solid var(--ph);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  /* ligação vertical (celular) */
+  .b__link {
+    position: absolute;
+    left: 37px;
+    top: 84px;
+    bottom: 6px;
+    width: 2px;
+    background: rgb(253 248 244 / 0.14);
+    overflow: hidden;
+  }
+  .b__link i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--pink-soft), transparent);
+    animation: flow-y 2.4s linear infinite;
+  }
+  @keyframes flow-y {
+    from {
+      translate: 0 -100%;
+    }
+    to {
+      translate: 0 100%;
+    }
+  }
+  .b__body {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding-top: 6px;
+  }
+  .b__chip {
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgb(253 248 244 / 0.08);
+    color: var(--ph);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .b__body h3 {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  .b__q {
+    color: var(--text-soft);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .b__outs {
+    display: grid;
+    gap: 7px;
+  }
+  .b__outs li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+  .b__outs li > span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: rgb(253 248 244 / 0.08);
+    color: var(--ph);
+    flex: none;
+  }
+  .b__more {
+    margin-top: 2px;
+  }
+  .b__more summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--pink-soft);
+  }
+  .b__more summary::-webkit-details-marker {
+    display: none;
+  }
+  .b__more summary :global(svg) {
+    transition: rotate 0.3s;
+  }
+  .b__more[open] summary :global(svg) {
+    rotate: 45deg;
+  }
+  .b__more p {
+    margin-top: 8px;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--text-soft);
+  }
+  .b__loop {
+    display: flex;
+    justify-content: center;
+  }
+  .b__loop svg,
+  .b__loopArrow {
+    display: none;
+  }
+  .b__loopLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px dashed rgb(245 207 249 / 0.4);
+    font-size: 0.86rem;
+    color: var(--text-soft);
+    text-align: center;
+  }
+  .b__loopLabel b {
+    color: var(--text);
+  }
+  .b__loopLabel :global(svg) {
+    color: var(--pink-soft);
+    animation: spin 6s linear infinite;
   }
   @keyframes spin {
     to {
       rotate: 360deg;
     }
   }
-  .a__list {
-    display: grid;
-    gap: 8px;
-  }
-  .a__list li {
-    border-radius: 22px;
-    background: rgb(253 248 244 / 0.04);
-    border: 1px solid var(--line);
-    transition: background-color 0.4s;
-  }
-  .a__list button {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 6px 16px;
-    width: 100%;
-    padding: 16px 20px;
-    text-align: left;
-  }
-  .a__list b {
-    font-family: var(--font-display);
-    font-size: 1.4rem;
-    font-weight: 500;
-    letter-spacing: -0.03em;
-  }
-  .a__list .mono {
-    color: var(--text-faint);
-  }
-  .a__bar {
-    grid-column: 1 / -1;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--line);
-    overflow: hidden;
-    display: none;
-  }
-  .a__bar i {
-    display: block;
-    height: 100%;
-    background: var(--pink-soft);
-    transform-origin: left;
-  }
-  .a__list p {
-    display: none;
-    padding: 0 20px 18px;
-    color: var(--text-soft);
-  }
-  .a__list li.is-on {
-    background: var(--cream);
-    color: var(--night);
-  }
-  .a__list li.is-on .mono {
-    color: var(--violet-700);
-  }
-  .a__list li.is-on p {
-    display: block;
-    color: rgb(22 0 37 / 0.7);
-  }
-  .a__list li.is-on .a__bar {
-    display: block;
-    background: rgb(22 0 37 / 0.1);
-  }
-  .a__list li.is-on .a__bar i {
-    background: var(--violet-700);
-    animation: fill var(--dur, 5s) linear forwards;
-  }
-  .a.is-paused .a__list li.is-on .a__bar i {
-    animation-play-state: paused;
-  }
-  @keyframes fill {
-    from {
-      transform: scaleX(0);
-    }
-  }
+
   @media (min-width: 1000px) {
-    .a {
-      grid-template-columns: 1fr 1fr;
+    .b__phases {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), 1fr);
+      gap: 24px;
+      margin-bottom: 30px;
     }
-  }
-
-  /* ---------- B: cards ---------- */
-  .b {
-    position: relative;
-  }
-  .b__line {
-    display: none;
-  }
-  .b__grid {
-    display: grid;
-    gap: 12px;
-  }
-  .b__card {
-    display: grid;
-    gap: 14px;
-    align-content: start;
-    padding: 22px;
-    border-radius: var(--r-m);
-    background: rgb(253 248 244 / 0.05);
-    border: 1px solid var(--line);
-    transition:
-      background-color 0.5s,
-      color 0.5s,
-      transform 0.6s var(--ease-out);
-  }
-  .b__card:hover {
-    background: var(--pink-soft);
-    color: var(--night);
-    transform: translateY(-8px);
-  }
-  .b__card:hover p {
-    color: rgb(22 0 37 / 0.7);
-  }
-  .b__card:hover .ico {
-    background: var(--night);
-    color: var(--pink-soft);
-  }
-  .b__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-  }
-  .b__top .mono {
-    opacity: 0.5;
-  }
-  .b__card h3 {
-    font-size: 1.6rem;
-    letter-spacing: -0.03em;
-  }
-  .b__card p {
-    font-size: 0.92rem;
-    color: var(--text-soft);
-  }
-  @media (min-width: 700px) {
-    .b__grid {
-      grid-template-columns: repeat(2, 1fr);
+    .b__phase {
+      grid-column: var(--from) / var(--to);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--ph);
+      position: relative;
     }
-  }
-  @media (min-width: 1100px) {
-    .b__grid {
-      grid-template-columns: repeat(5, 1fr);
-    }
-    .b__line {
-      display: block;
+    .b__phase::before,
+    .b__phase::after {
+      content: '';
       position: absolute;
+      bottom: -2px;
+      width: 2px;
+      height: 12px;
+      background: var(--ph);
+    }
+    .b__phase::before {
       left: 0;
+    }
+    .b__phase::after {
       right: 0;
-      top: 44px;
-      width: 100%;
-      height: 20px;
-      z-index: 0;
     }
-    .b__line path {
-      fill: none;
-      stroke: var(--pink-soft);
-      stroke-width: 2;
-      stroke-dasharray: 6 8;
-      animation: march 1.2s linear infinite;
-      opacity: 0.6;
+    .b__phase b {
+      color: var(--ph);
+      font-size: 1.05rem;
     }
-    .b__grid {
-      position: relative;
-      z-index: 1;
-    }
-  }
-  @keyframes march {
-    to {
-      stroke-dashoffset: -28;
-    }
-  }
-
-  /* ---------- C: número fixo + anel ---------- */
-  .c {
-    display: grid;
-    gap: 32px;
-  }
-  .c__aside {
-    display: none;
-  }
-  .c__step {
-    display: grid;
-    gap: 14px;
-    padding: 28px 0;
-    border-top: 1px solid var(--line);
-  }
-  .c__step h3 {
-    font-size: var(--fs-l);
-  }
-  .c__step p {
-    max-width: 44ch;
-    font-size: var(--fs-lead);
-    color: var(--text-soft);
-  }
-  @media (min-width: 900px) {
-    .c {
-      grid-template-columns: 1fr 1fr;
-      gap: 6vw;
-    }
-    .c__aside {
-      position: sticky;
-      top: 20vh;
-      align-self: start;
-      display: grid;
-      justify-items: center;
-      gap: 20px;
-    }
-    .c__ring {
-      position: relative;
-      width: min(100%, 360px);
-      aspect-ratio: 1;
-      display: grid;
-      place-items: center;
-    }
-    .c__ring svg {
-      position: absolute;
-      inset: 0;
-      rotate: -90deg;
-    }
-    .c__ring circle {
-      fill: none;
-      stroke: var(--line);
-      stroke-width: 6;
-    }
-    .c__ring .c__prog {
-      stroke: var(--pink-soft);
-      stroke-linecap: round;
-      stroke-dasharray: var(--p, 20) 100;
-      transition: stroke-dasharray 0.7s var(--ease-out);
-    }
-    .c__ring .num {
-      font-size: clamp(6rem, 3rem + 6vw, 9rem);
-      color: var(--pink-soft);
-    }
-    .c__name {
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+    .b__phase .mono {
+      font-size: 0.72rem;
       color: var(--text-soft);
     }
-    .c__step {
-      min-height: 56vh;
-      align-content: center;
-      opacity: 0.3;
-      transition: opacity 0.6s;
+    .b__flow {
+      grid-template-columns: repeat(var(--cols), 1fr);
+      gap: 24px;
     }
-    .c__step.is-current {
-      opacity: 1;
+    .b__step {
+      grid-template-columns: 1fr;
+      row-gap: 22px;
+      padding-bottom: 0;
     }
-  }
-
-  /* ---------- D: quadro de tarefas ---------- */
-  .d {
-    display: grid;
-    gap: 18px;
-    padding: clamp(20px, 3.5vw, 40px);
-  }
-  .d__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-  .d__top .mono {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: rgb(253 248 244 / 0.6);
-  }
-  .d__top i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--hot);
-    animation: live 1.8s infinite;
-  }
-  .d__pct {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-  }
-  .d__pct b {
-    font-size: 2rem;
-    color: var(--pink-soft);
-  }
-  .d__track {
-    display: block;
-    height: 6px;
-    border-radius: 6px;
-    background: rgb(253 248 244 / 0.08);
-    overflow: hidden;
-  }
-  .d__track i {
-    display: block;
-    height: 100%;
-    width: 0;
-    border-radius: 6px;
-    background: var(--pink-soft);
-    transition: width 0.8s var(--ease-out);
-  }
-  .d__tasks {
-    display: grid;
-    gap: 8px;
-  }
-  .d__task {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 14px;
-    align-items: start;
-    padding: 16px;
-    border-radius: 18px;
-    background: rgb(253 248 244 / 0.04);
-    border: 1px solid rgb(253 248 244 / 0.08);
-    transition: background-color 0.5s;
-  }
-  .d__check {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    border: 1.5px solid rgb(253 248 244 / 0.3);
-    color: transparent;
-    transition:
-      background-color 0.4s,
-      color 0.4s,
-      border-color 0.4s,
-      scale 0.5s cubic-bezier(0.34, 1.8, 0.64, 1);
-  }
-  .d__txt {
-    display: grid;
-    gap: 4px;
-  }
-  .d__txt b {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 500;
-  }
-  .d__txt > span {
-    font-size: 0.9rem;
-    color: rgb(253 248 244 / 0.6);
-  }
-  .d__st {
-    grid-column: 2;
-    font-size: 0.62rem;
-  }
-  .d__st > span {
-    display: none;
-    width: max-content;
-    padding: 4px 10px;
-    border-radius: 999px;
-  }
-  .d__todo {
-    background: rgb(253 248 244 / 0.08);
-    color: rgb(253 248 244 / 0.5);
-  }
-  .d__doing {
-    background: var(--hot);
-    color: #fff;
-  }
-  .d__done {
-    background: var(--pink-soft);
-    color: var(--night);
-  }
-  .d__task .d__todo,
-  .d__task.is-doing .d__doing,
-  .d__task.is-done .d__done {
-    display: inline-block;
-  }
-  .d__task.is-doing .d__todo,
-  .d__task.is-done .d__todo {
-    display: none;
-  }
-  .d__task.is-doing {
-    background: rgb(224 33 159 / 0.08);
-    border-color: rgb(224 33 159 / 0.4);
-  }
-  .d__task.is-done .d__check {
-    background: var(--pink-soft);
-    border-color: var(--pink-soft);
-    color: var(--night);
-    scale: 1.1;
-  }
-  .d__task.is-done .d__txt b {
-    text-decoration: line-through;
-    text-decoration-color: var(--pink-soft);
-  }
-  .d__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    margin-top: 8px;
-    color: rgb(253 248 244 / 0.7);
-  }
-  @media (min-width: 900px) {
-    .d__task {
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
+    .b__node {
+      width: 88px;
+      height: 88px;
     }
-    .d__st {
-      grid-column: auto;
+    /* ligação horizontal com seta */
+    .b__link {
+      left: 104px;
+      right: -14px;
+      top: 43px;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+      overflow: visible;
+    }
+    .b__link::after {
+      content: '';
+      position: absolute;
+      right: -2px;
+      top: -5px;
+      border: 6px solid transparent;
+      border-left: 9px solid rgb(253 248 244 / 0.5);
+      border-right: 0;
+    }
+    .b__link i {
+      overflow: hidden;
+      background: linear-gradient(90deg, transparent, var(--pink-soft), transparent);
+      background-size: 40% 100%;
+      background-repeat: no-repeat;
+      animation: flow-x 2.4s linear infinite;
+    }
+    @keyframes flow-x {
+      from {
+        background-position: -60% 0;
+      }
+      to {
+        background-position: 160% 0;
+      }
+    }
+    .b__loop {
+      position: relative;
+      margin-top: 18px;
+      height: 74px;
+    }
+    .b__loop svg {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .b__loop path {
+      fill: none;
+      stroke: rgb(245 207 249 / 0.45);
+      stroke-width: 2;
+      stroke-dasharray: 7 6;
+      animation: dash-run 1.6s linear infinite;
+      vector-effect: non-scaling-stroke;
+    }
+    @keyframes dash-run {
+      to {
+        stroke-dashoffset: -13;
+      }
+    }
+    .b__loopArrow {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      left: 44px;
+      top: -6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      translate: -50% 0;
+      rotate: 180deg;
+      background: var(--pink-soft);
+      color: var(--night);
+    }
+    .b__loopLabel {
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      translate: -50% 0;
+      background: var(--bg);
+      white-space: nowrap;
     }
   }
 </style>
 
 <script>
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // A: ciclo — a etapa ativa avança sozinha; clicar escolhe e pausa
   document.querySelectorAll<HTMLElement>('[data-cycle]').forEach((root) => {
-    const nodes = Array.from(root.querySelectorAll<HTMLElement>('.orbit__node'));
-    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-item]'));
-    const arc = root.querySelector<SVGElement>('.orbit__arc');
-    const DUR = 5000;
-    root.style.setProperty('--dur', `${DUR}ms`);
-    let cur = 0,
-      timer = 0,
-      auto = !reduce;
-    const show = (i: number) => {
-      cur = i;
-      nodes.forEach((n, j) => n.classList.toggle('is-on', j === i));
-      items.forEach((n, j) => n.classList.toggle('is-on', j === i));
-      arc?.style.setProperty('--arc', String(((i + 1) / nodes.length) * 100));
-      clearTimeout(timer);
-      if (auto) timer = window.setTimeout(() => show((cur + 1) % nodes.length), DUR);
-    };
-    root.querySelectorAll<HTMLElement>('[data-step]').forEach((b) =>
-      b.addEventListener('click', () => {
-        auto = false;
-        root.classList.add('is-paused');
-        show(Number(b.dataset.step));
-      }),
-    );
-    new IntersectionObserver(([en]) => {
-      if (en.isIntersecting && auto) show(cur);
-      else clearTimeout(timer);
-    }).observe(root);
-  });
+    const nodes = Array.from(root.querySelectorAll<HTMLButtonElement>('.cyc__node'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    const dots = Array.from(root.querySelectorAll('.a__dots i'));
+    const arc = root.querySelector<SVGCircleElement>('[data-arc]');
+    const coreN = root.querySelector<HTMLElement>('[data-core-n]');
+    const corePh = root.querySelector<HTMLElement>('[data-core-ph]');
+    const nextLabel = root.querySelector<HTMLElement>('[data-next-label]');
+    const titles = nodes.map((n) => n.querySelector('.cyc__lbl')!.lastChild!.textContent!.trim());
+    const phasesTxt = panels.map((p) => p.querySelector('.a__phase')!.textContent!.split('·')[0].trim());
+    const n = nodes.length;
+    let cur = 0;
 
-  // C: número + anel acompanham a etapa no centro da tela
-  document.querySelectorAll<HTMLElement>('[data-sticky-steps]').forEach((root) => {
-    const num = root.querySelector<HTMLElement>('[data-num]');
-    const name = root.querySelector<HTMLElement>('[data-name]');
-    const prog = root.querySelector<SVGElement>('[data-prog]');
-    const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-step]'));
-    if (!num || !prog) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const en of entries) {
-          if (!en.isIntersecting) continue;
-          const el = en.target as HTMLElement;
-          steps.forEach((s) => s.classList.toggle('is-current', s === el));
-          num.textContent = el.dataset.step ?? '';
-          if (name) name.textContent = el.dataset.title ?? '';
-          prog.style.setProperty('--p', String(((steps.indexOf(el) + 1) / steps.length) * 100));
-        }
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    );
-    steps.forEach((s) => io.observe(s));
-    steps[0]?.classList.add('is-current');
-  });
-
-  // D: quadro — as tarefas são concluídas em sequência quando o painel aparece
-  document.querySelectorAll<HTMLElement>('[data-board]').forEach((root) => {
-    const tasks = Array.from(root.querySelectorAll<HTMLElement>('[data-task]'));
-    const pct = root.querySelector<HTMLElement>('[data-pct]');
-    const track = root.querySelector<HTMLElement>('[data-track]');
-    const set = (done: number) => {
-      tasks.forEach((t, i) => {
-        t.classList.toggle('is-done', i < done);
-        t.classList.toggle('is-doing', i === done);
+    const go = (i: number, focus = false) => {
+      cur = (i + n) % n;
+      nodes.forEach((b, j) => {
+        b.classList.toggle('is-on', j === cur);
+        b.classList.toggle('is-done', j < cur);
+        b.setAttribute('aria-selected', String(j === cur));
+        b.tabIndex = j === cur ? 0 : -1;
       });
-      const p = Math.round((done / tasks.length) * 100);
-      if (pct) pct.textContent = String(p);
-      if (track) track.style.width = `${p}%`;
+      panels.forEach((p, j) => (p.hidden = j !== cur));
+      dots.forEach((d, j) => d.classList.toggle('on', j <= cur));
+      if (arc) arc.style.strokeDasharray = `${(cur / n) * 100} 100`;
+      if (coreN) coreN.textContent = String(cur + 1).padStart(2, '0');
+      if (corePh) corePh.textContent = phasesTxt[cur];
+      if (nextLabel) nextLabel.textContent = cur === n - 1 ? `Recomeçar: ${titles[0]}` : `Próxima: ${titles[cur + 1]}`;
+      if (focus) nodes[cur].focus();
     };
-    if (reduce) return set(tasks.length);
-    set(0);
-    new IntersectionObserver(([en], io) => {
-      if (!en.isIntersecting) return;
-      io.disconnect();
-      let d = 0;
-      const tick = () => {
-        d++;
-        set(d);
-        if (d < tasks.length) setTimeout(tick, 1100);
-      };
-      setTimeout(tick, 900);
-    }, { threshold: 0.35 }).observe(root);
+
+    nodes.forEach((b, i) => {
+      b.addEventListener('click', () => go(i));
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          go(cur + 1, true);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          go(cur - 1, true);
+        }
+      });
+    });
+    root.querySelector('[data-prev]')?.addEventListener('click', () => go(cur - 1));
+    root.querySelector('[data-next]')?.addEventListener('click', () => go(cur + 1));
+    go(0);
   });
 </script>

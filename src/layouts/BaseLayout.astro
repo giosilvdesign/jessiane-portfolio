@@ -8,9 +8,11 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** versão do rodapé; false = a página desenha o próprio rodapé */
+  footer?: 'A' | 'C' | false;
 }
 
-const { title = seo.title, description = seo.description, image = '/og-image.png' } = Astro.props;
+const { title = seo.title, description = seo.description, image = '/og-image.png', footer = 'A' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const ogImage = new URL(image, Astro.site ?? Astro.url);
 
@@ -59,7 +61,7 @@ const jsonLd = {
     <main id="conteudo">
       <slot />
     </main>
-    <Footer />
+    {footer && <Footer v={footer} />}
 
     <div class="cursor" aria-hidden="true" data-cursor><span class="cursor__label" data-cursor-label></span></div>
 

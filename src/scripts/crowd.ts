@@ -22,6 +22,11 @@ export function initCrowds() {
     const density = Number(cv.dataset.density ?? 0.00016);
     const hotRatio = Number(cv.dataset.hot ?? 0.04);
     const nClusters = Number(cv.dataset.clusters ?? 0);
+    // data-move: as estrelas acompanham o mouse (paralaxe por profundidade) e abrem caminho para o cursor
+    const move = cv.dataset.move !== undefined;
+    // data-flat: pontos chapados, sem brilho (visual mais autoral)
+    const flat = cv.dataset.flat !== undefined;
+    const par = { x: 0, y: 0 };
     let w = 0,
       h = 0,
       dpr = 1,
@@ -63,6 +68,12 @@ export function initCrowds() {
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
+      if (move) {
+        const tx = mouse.x > -9000 ? (mouse.x / w - 0.5) * 2 : 0;
+        const ty = mouse.y > -9000 ? (mouse.y / h - 0.5) * 2 : 0;
+        par.x += (tx - par.x) * 0.05;
+        par.y += (ty - par.y) * 0.05;
+      }
       // anéis dos núcleos
       centers.forEach((c) => {
         const R = Math.min(w, h) * 0.13;
@@ -94,19 +105,35 @@ export function initCrowds() {
             if (p.y > h + 10) p.y = -10;
           }
         }
-        const dx = p.x - mouse.x,
-          dy = p.y - mouse.y;
-        const near = dx * dx + dy * dy < 120 * 120;
+        const depth = move ? p.r / 2.1 : 0;
+        const px = p.x - par.x * 38 * depth,
+          py = p.y - par.y * 38 * depth;
+        const dx = px - mouse.x,
+          dy = py - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        const near = d2 < 120 * 120;
+        if (move && !reduce && d2 < 150 * 150 && p.c < 0) {
+          const d = Math.sqrt(d2) || 1;
+          const f = (150 - d) / 150;
+          p.x += (dx / d) * f * 2.4;
+          p.y += (dy / d) * f * 2.4;
+        }
         p.glow += ((near || p.hot ? 1 : 0) - p.glow) * 0.08;
-        if (p.glow > 0.05) {
+        if (!flat && p.glow > 0.05) {
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r + 5 * p.glow, 0, Math.PI * 2);
+          ctx.arc(px, py, p.r + 5 * p.glow, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(${near ? HOT : PINK}, ${0.16 * p.glow})`;
           ctx.fill();
         }
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r + p.glow * 0.8, 0, Math.PI * 2);
-        ctx.fillStyle = p.glow > 0.5 ? `rgba(${PINK}, ${0.6 + 0.4 * p.glow})` : `rgba(${DIM}, 0.42)`;
+        ctx.arc(px, py, p.r + p.glow * 0.8, 0, Math.PI * 2);
+        ctx.fillStyle = flat
+          ? p.glow > 0.5
+            ? `rgba(${PINK}, 1)`
+            : `rgba(${DIM}, 0.3)`
+          : p.glow > 0.5
+            ? `rgba(${PINK}, ${0.6 + 0.4 * p.glow})`
+            : `rgba(${DIM}, 0.42)`;
         ctx.fill();
       }
     };

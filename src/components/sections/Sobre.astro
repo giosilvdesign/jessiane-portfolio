@@ -2,19 +2,14 @@
 /**
  * Sobre — fundo roxo. O antes e o depois da estratégia. Versões:
  * A Comparador arrastável (antes/depois) com três cenários
- * B Interruptor "sem estratégia / com estratégia"
- * C Perfil: retrato, bio e ficha com ícones
  * D Manifesto que acende com o scroll + pares antes/depois
  */
-import { Image } from 'astro:assets';
-import portrait from '../../assets/jessiane.jpg';
 import Btn from '../ui/Btn.astro';
 import Icon from '../ui/Icon.astro';
-import Logo from '../Logo.astro';
-import { experience, positioning, profile } from '../../data/site';
+import { positioning } from '../../data/site';
 
 interface Props {
-  v?: 'A' | 'B' | 'C' | 'D';
+  v?: 'A' | 'D';
   anchor?: boolean;
 }
 const { v = 'A', anchor = true } = Astro.props;
@@ -49,12 +44,6 @@ const pairs = [
   ['Olhar só o alcance', 'Acompanhar o que gera resultado'],
   ['Marketing longe do comercial', 'Marketing e vendas conectados'],
 ];
-const facts = [
-  { icon: 'brief', k: 'Experiência', v: `${experience.role} · ${experience.company}` },
-  { icon: 'megaphone', k: 'Mídia paga', v: 'Meta Ads e Google Ads' },
-  { icon: 'package', k: 'Também', v: 'Embalagens, eventos, roteiro e direção' },
-  { icon: 'star', k: 'Formação', v: experience.education.map((e) => e.course.split(' —')[0]).join(', ') },
-] as const;
 const cards = Array.from({ length: 9 }, (_, i) => i);
 // antes: espalhados e tortos; depois: grade alinhada à direita
 const pos = (side: "before" | "after", i: number) =>
@@ -140,74 +129,6 @@ const words = positioning.manifesto.split(' ');
               <Icon name="code" size={20} />
             </span>
             <input class="cmp__range" type="range" min="0" max="100" value="50" aria-label="Comparar antes e depois" />
-          </div>
-        </div>
-      )
-    }
-
-    {
-      v === 'B' && (
-        <div class="b" data-switch>
-          <div class="b__bar">
-            <span class="mono">Sem estratégia</span>
-            <button type="button" class="b__sw" role="switch" aria-checked="true" aria-label="Com estratégia">
-              <span />
-            </button>
-            <span class="mono">Com estratégia</span>
-          </div>
-          <ul role="list" class="b__grid">
-            {pairs.map(([off, on], i) => (
-              <li class="b__card reveal" style={`--d:${i}`}>
-                <span class="ico b__ic">
-                  <Icon name="check" />
-                </span>
-                <span class="b__off">{off}</span>
-                <span class="b__on">{on}</span>
-                <span class="mono b__n">0{i + 1}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )
-    }
-
-    {
-      v === 'C' && (
-        <div class="c">
-          <div class="c__card reveal">
-            <Image src={portrait} alt={`${profile.name}, retrato`} width={400} height={400} class="c__img" />
-            <div class="c__id">
-              <span class="c__logo">
-                <Logo />
-              </span>
-              <span class="mono">{profile.role}</span>
-            </div>
-            <span class="ncard ncard--hl c__n float">
-              <span class="ncard__ic">
-                <Icon name="sparkle" />
-              </span>
-              Estratégia + execução
-            </span>
-          </div>
-          <div class="c__body">
-            {positioning.about.slice(1).map((p, i) => (
-              <p class="reveal" style={`--d:${i}`}>
-                {p}
-              </p>
-            ))}
-            <ul role="list" class="c__facts">
-              {facts.map((f, i) => (
-                <li class="reveal" style={`--d:${i + 2}`}>
-                  <span class="ico ico--line">
-                    <Icon name={f.icon} />
-                  </span>
-                  <span>
-                    <span class="mono">{f.k}</span>
-                    <b>{f.v}</b>
-                  </span>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       )
@@ -534,220 +455,6 @@ const words = positioning.manifesto.split(' ');
     outline-offset: 4px;
   }
 
-  /* ---------- B: interruptor ---------- */
-  .b {
-    display: grid;
-    gap: 28px;
-  }
-  .b__bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-  }
-  .b__bar .mono {
-    color: var(--text-faint);
-    transition: color 0.4s;
-  }
-  .b:not(.is-off) .b__bar .mono:last-child,
-  .b.is-off .b__bar .mono:first-child {
-    color: var(--cream);
-  }
-  .b__sw {
-    position: relative;
-    width: 76px;
-    height: 40px;
-    border-radius: 999px;
-    background: var(--pink-soft);
-    transition: background-color 0.4s;
-  }
-  .b__sw span {
-    position: absolute;
-    top: 4px;
-    left: 40px;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--night);
-    transition: left 0.5s cubic-bezier(0.34, 1.5, 0.64, 1);
-  }
-  .b.is-off .b__sw {
-    background: rgb(253 248 244 / 0.16);
-  }
-  .b.is-off .b__sw span {
-    left: 4px;
-    background: #8b8590;
-  }
-  .b__grid {
-    display: grid;
-    gap: 12px;
-  }
-  .b__card {
-    position: relative;
-    display: grid;
-    align-content: space-between;
-    gap: 40px;
-    min-height: 220px;
-    padding: 24px;
-    border-radius: var(--r-m);
-    background: var(--cream);
-    color: var(--night);
-    transition:
-      background-color 0.6s,
-      color 0.6s,
-      filter 0.6s;
-  }
-  .b__on,
-  .b__off {
-    grid-row: 2;
-    grid-column: 1;
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    transition:
-      opacity 0.5s,
-      transform 0.6s var(--ease-out);
-  }
-  .b__off {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  .b__n {
-    position: absolute;
-    right: 22px;
-    top: 24px;
-    color: rgb(22 0 37 / 0.4);
-  }
-  .b__ic {
-    transition:
-      background-color 0.4s,
-      transform 0.6s cubic-bezier(0.34, 1.5, 0.64, 1);
-  }
-  .b.is-off .b__card {
-    background: rgb(253 248 244 / 0.06);
-    color: rgb(253 248 244 / 0.6);
-  }
-  .b.is-off .b__on {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-  .b.is-off .b__off {
-    opacity: 1;
-    transform: none;
-  }
-  .b.is-off .b__ic {
-    background: rgb(253 248 244 / 0.12);
-    color: rgb(253 248 244 / 0.4);
-    transform: rotate(-90deg) scale(0.85);
-  }
-  .b.is-off .b__n {
-    color: rgb(253 248 244 / 0.3);
-  }
-  @media (min-width: 700px) {
-    .b__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 1100px) {
-    .b__grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  /* ---------- C: perfil ---------- */
-  .c {
-    display: grid;
-    gap: 48px;
-    align-items: start;
-  }
-  .c__card {
-    position: relative;
-    justify-self: start;
-    width: min(100%, 380px);
-    padding: 10px 10px 18px;
-    border-radius: 28px;
-    background: var(--cream);
-    color: var(--night);
-    rotate: -2deg;
-  }
-  .c__card :global(.c__img) {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 20px;
-  }
-  .c__id {
-    display: grid;
-    gap: 4px;
-    padding: 14px 10px 0;
-  }
-  .c__logo {
-    font-size: 2.6rem;
-    color: var(--violet-700);
-  }
-  .c__id .mono {
-    font-size: 0.64rem;
-    color: rgb(22 0 37 / 0.6);
-  }
-  .c__card :global(.c__n) {
-    position: absolute;
-    right: -20px;
-    top: 30px;
-  }
-  .c__body {
-    display: grid;
-    gap: 18px;
-  }
-  .c__body > p {
-    max-width: 56ch;
-    font-size: var(--fs-lead);
-    color: var(--text-soft);
-  }
-  .c__body > p:first-child {
-    color: var(--text);
-    font-family: var(--font-display);
-    font-size: clamp(1.3rem, 1rem + 0.9vw, 1.8rem);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-  }
-  .c__facts {
-    display: grid;
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .c__facts li {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 18px 12px 12px;
-    border-radius: 20px;
-    background: rgb(253 248 244 / 0.05);
-    border: 1px solid var(--line);
-  }
-  .c__facts li > span:last-child {
-    display: grid;
-  }
-  .c__facts .mono {
-    font-size: 0.64rem;
-    color: var(--pink-soft);
-  }
-  .c__facts b {
-    font-weight: 500;
-  }
-  @media (min-width: 700px) {
-    .c__facts {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  @media (min-width: 1000px) {
-    .c {
-      grid-template-columns: auto 1fr;
-      gap: 6vw;
-    }
-  }
-
   /* ---------- D: manifesto ---------- */
   .d {
     display: grid;
@@ -842,16 +549,6 @@ const words = positioning.manifesto.split(' ');
         setTimeout(step, 500);
       }, { threshold: 0.5 }).observe(cmp);
     }
-  });
-
-  // B: interruptor sem/com estratégia
-  document.querySelectorAll<HTMLElement>('[data-switch]').forEach((root) => {
-    const sw = root.querySelector<HTMLButtonElement>('[role="switch"]')!;
-    sw.addEventListener('click', () => {
-      const on = sw.getAttribute('aria-checked') !== 'true';
-      sw.setAttribute('aria-checked', String(on));
-      root.classList.toggle('is-off', !on);
-    });
   });
 
   // D: manifesto acende palavra por palavra conforme o scroll

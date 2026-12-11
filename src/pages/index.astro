@@ -1,6 +1,6 @@
 ---
 /**
- * Home: escolha a versão de cada seção (A, B, C ou D).
+ * Home: escolha a versão de cada seção (as letras disponíveis estão em cada componente).
  * Compare todas em /versoes.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -13,11 +13,11 @@ import Competencias from '../components/sections/Competencias.astro';
 import Contato from '../components/sections/Contato.astro';
 ---
 
-<BaseLayout>
+<BaseLayout footer="A">
   <Hero v="A" />
   <Diferencial v="A" />
   <Sobre v="A" />
-  <Projetos v="A" />
+  <Projetos v="B" />
   <Metodo v="A" />
   <Competencias v="A" />
   <Contato v="A" />
