@@ -1,0 +1,774 @@
+---
+/**
+ * Ilustração animada de cada case (CSS/SVG, sem imagens externas).
+ * Funciona como "GIF" leve e nítido. Preenche o contêiner.
+ */
+import Icon from './ui/Icon.astro';
+import type { CaseStudy } from '../data/cases';
+
+interface Props {
+  item: CaseStudy;
+  class?: string;
+}
+const { item, class: cls } = Astro.props;
+const s = item.slug;
+const kind = s.startsWith('honda')
+  ? 'video'
+  : s.startsWith('reaprove')
+    ? 'cube'
+    : s.startsWith('bucha')
+      ? 'carousel'
+      : s.startsWith('desenv')
+        ? 'box'
+        : 'stage';
+const stat = item.cover.kind === 'stat' ? item.cover : null;
+const words = item.cover.kind === 'words' ? item.cover.words : [];
+---
+
+<div class:list={['art', `art--${kind}`, cls]} aria-hidden="true">
+  <span class="art__no mono">Nº {item.number}</span>
+
+  {
+    kind === 'video' && (
+      <div class="vid">
+        <div class="vid__phone">
+          <div class="vid__top">
+            <span class="vid__av" />
+            <b>mhx</b>
+            <span>Patrocinado</span>
+          </div>
+          <div class="vid__screen">
+            <span class="vid__50">50</span>
+            <span class="vid__road" />
+            <span class="vid__play">
+              <Icon name="play" size={22} />
+            </span>
+          </div>
+          <span class="vid__prog">
+            <i />
+          </span>
+          <div class="vid__meta">
+            <Icon name="heart" size={16} />
+            <Icon name="comment" size={16} />
+            <Icon name="send" size={16} />
+            <span>1,1 mi visualizações</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'cube' && (
+      <div class="cube">
+        <div class="cube__scene">
+          <div class="cube__box">
+            {['f', 'b', 'l', 'r', 't', 'd'].map((f) => (
+              <span class={`cube__f cube__f--${f}`}>
+                <Icon name="loop" size={34} />
+              </span>
+            ))}
+          </div>
+        </div>
+        <span class="cube__shadow" />
+        <span class="cube__tag mono">Motion 3D · reels</span>
+      </div>
+    )
+  }
+
+  {
+    kind === 'carousel' && (
+      <div class="car">
+        <div class="car__track">
+          {[...words, words[0]].map((w, i) => (
+            <span class="car__slide">
+              <span class="mono">0{(i % words.length) + 1}</span>
+              <b>{w}</b>
+              <Icon name={i % 3 === 0 ? 'video' : i % 3 === 1 ? 'cube' : 'layers'} size={28} />
+            </span>
+          ))}
+        </div>
+        <span class="car__dots">
+          <i />
+          <i />
+          <i />
+        </span>
+      </div>
+    )
+  }
+
+  {
+    kind === 'box' && (
+      <div class="box">
+        <div class="box__scene">
+          <div class="box__b">
+            <span class="box__f box__f--front">
+              <b>Trilha</b>
+              <i />
+            </span>
+            <span class="box__f box__f--back" />
+            <span class="box__f box__f--left" />
+            <span class="box__f box__f--right">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span class="box__f box__f--top" />
+            <span class="box__f box__f--bottom" />
+          </div>
+        </div>
+        <ul class="box__steps">
+          {words.map((w, i) => (
+            <li style={`--i:${i}`}>
+              <Icon name="check" size={14} />
+              {w}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  {
+    kind === 'stage' && (
+      <div class="stage">
+        <span class="stage__beam stage__beam--l" />
+        <span class="stage__beam stage__beam--r" />
+        <div class="stage__screens">
+          <span class="stage__led">
+            <span class="stage__run">NOTA 10 · NOTA 10 · NOTA 10 · NOTA 10 · </span>
+          </span>
+          <span class="stage__led stage__led--main">
+            <b>10</b>
+          </span>
+          <span class="stage__led">
+            <span class="stage__run stage__run--rev">CONSULTOR · CONSULTOR · CONSULTOR · </span>
+          </span>
+        </div>
+        <span class="stage__floor" />
+        <span class="stage__crowd">
+          {Array.from({ length: 18 }, (_, i) => (
+            <i style={`--i:${i};--h:${22 + ((i * 7) % 5) * 3}px`} />
+          ))}
+        </span>
+      </div>
+    )
+  }
+
+  {
+    stat && (
+      <span class="art__stat">
+        <b>{stat.value}</b> {stat.label}
+      </span>
+    )
+  }
+</div>
+
+<style>
+  .art {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 240px;
+    overflow: hidden;
+    border-radius: inherit;
+    isolation: isolate;
+  }
+  .art--video {
+    background: var(--violet-700);
+  }
+  .art--cube {
+    background: var(--pink-soft);
+  }
+  .art--carousel {
+    background: var(--night);
+  }
+  .art--box {
+    background: var(--lilac);
+  }
+  .art--stage {
+    background: var(--magenta-900);
+  }
+  .art__no {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    z-index: 5;
+    font-size: 0.64rem;
+    opacity: 0.7;
+    color: var(--cream);
+  }
+  .art--cube .art__no,
+  .art--box .art__no {
+    color: var(--night);
+  }
+  .art__stat {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--night);
+    font-size: 0.74rem;
+    box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5);
+  }
+
+  /* ----- vídeo (Honda) ----- */
+  .vid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .vid__phone {
+    display: grid;
+    gap: 8px;
+    width: min(56%, 210px);
+    padding: 10px;
+    border-radius: 22px;
+    background: #fff;
+    color: #111;
+    font-size: 0.62rem;
+    rotate: -6deg;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.55);
+    animation: bob 6s ease-in-out infinite;
+  }
+  .vid__top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .vid__top span:last-child {
+    color: #888;
+  }
+  .vid__av {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--magenta);
+  }
+  .vid__screen {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 12px;
+    background: linear-gradient(170deg, #ff7a3d, #c4122f 60%, #45020f);
+  }
+  .vid__50 {
+    position: absolute;
+    left: 10%;
+    top: 8%;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 3.4rem;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: #fff;
+  }
+  .vid__road {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 34%;
+    background: repeating-linear-gradient(90deg, transparent 0 18px, rgb(255 255 255 / 0.55) 18px 34px) 0 60% / 200% 3px
+        no-repeat,
+      #26030a;
+    animation: road 1.2s linear infinite;
+  }
+  .vid__play {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.9);
+    color: #c4122f;
+    animation: pulse-s 2s ease-in-out infinite;
+  }
+  .vid__prog {
+    height: 3px;
+    border-radius: 3px;
+    background: #eee;
+    overflow: hidden;
+  }
+  .vid__prog i {
+    display: block;
+    height: 100%;
+    background: var(--magenta);
+    transform-origin: left;
+    animation: prog 6s linear infinite;
+  }
+  .vid__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .vid__meta span {
+    margin-left: auto;
+    color: #666;
+  }
+  @keyframes road {
+    to {
+      background-position:
+        -68px 60%,
+        0 0;
+    }
+  }
+  @keyframes prog {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes pulse-s {
+    50% {
+      scale: 1.1;
+    }
+  }
+  @keyframes bob {
+    50% {
+      translate: 0 -8px;
+    }
+  }
+
+  /* ----- cubo (motions 3D) ----- */
+  .cube {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .cube__scene {
+    width: 120px;
+    height: 120px;
+    perspective: 600px;
+    animation: bob 5s ease-in-out infinite;
+  }
+  .cube__box {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: cube 9s linear infinite;
+  }
+  .cube__f {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--violet-700);
+    color: var(--pink-soft);
+    border: 1px solid rgb(245 207 249 / 0.4);
+  }
+  .cube__f--f {
+    transform: translateZ(60px);
+  }
+  .cube__f--b {
+    transform: rotateY(180deg) translateZ(60px);
+    background: var(--violet-900);
+  }
+  .cube__f--l {
+    transform: rotateY(-90deg) translateZ(60px);
+    background: var(--violet);
+  }
+  .cube__f--r {
+    transform: rotateY(90deg) translateZ(60px);
+    background: var(--violet-900);
+  }
+  .cube__f--t {
+    transform: rotateX(90deg) translateZ(60px);
+    background: var(--orchid);
+  }
+  .cube__f--d {
+    transform: rotateX(-90deg) translateZ(60px);
+  }
+  @keyframes cube {
+    from {
+      transform: rotateX(-22deg) rotateY(0deg);
+    }
+    to {
+      transform: rotateX(-22deg) rotateY(360deg);
+    }
+  }
+  .cube__shadow {
+    position: absolute;
+    left: 50%;
+    top: 66%;
+    width: 140px;
+    height: 20px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: rgb(69 2 114 / 0.22);
+    filter: blur(6px);
+  }
+  .cube__tag {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    font-size: 0.62rem;
+    color: var(--night);
+    opacity: 0.7;
+  }
+
+  /* ----- carrossel (Bucha Trilha) ----- */
+  .car {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: 16px;
+    overflow: hidden;
+  }
+  .car__track {
+    display: flex;
+    gap: 14px;
+    padding-left: 18%;
+    animation: car 9s var(--ease-in-out) infinite;
+  }
+  .car__slide {
+    flex: none;
+    display: grid;
+    align-content: space-between;
+    width: 64%;
+    aspect-ratio: 4 / 5;
+    max-height: 260px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--pink-soft);
+    color: var(--night);
+  }
+  .car__slide:nth-child(3n + 2) {
+    background: var(--orchid);
+  }
+  .car__slide:nth-child(3n) {
+    background: var(--cream);
+  }
+  .car__slide b {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .car__slide .mono {
+    font-size: 0.6rem;
+  }
+  @keyframes car {
+    0%,
+    22% {
+      transform: translateX(0);
+    }
+    33%,
+    55% {
+      transform: translateX(calc(-64% - 14px));
+    }
+    66%,
+    88% {
+      transform: translateX(calc(-128% - 28px));
+    }
+    100% {
+      transform: translateX(calc(-192% - 42px));
+    }
+  }
+  .car__dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+  .car__dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(253 248 244 / 0.3);
+    animation: dot 9s infinite;
+  }
+  .car__dots i:nth-child(2) {
+    animation-delay: 3s;
+  }
+  .car__dots i:nth-child(3) {
+    animation-delay: 6s;
+  }
+  @keyframes dot {
+    0%,
+    30% {
+      background: var(--pink-soft);
+      width: 18px;
+      border-radius: 6px;
+    }
+    34%,
+    100% {
+      background: rgb(253 248 244 / 0.3);
+    }
+  }
+
+  /* ----- caixa (embalagens) ----- */
+  .box {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .box__scene {
+    width: 110px;
+    height: 140px;
+    perspective: 700px;
+    animation: bob 6s ease-in-out infinite;
+  }
+  .box__b {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: boxspin 12s ease-in-out infinite;
+  }
+  .box__f {
+    position: absolute;
+    display: grid;
+    align-content: space-between;
+    padding: 12px;
+    background: var(--violet-700);
+    color: var(--pink-soft);
+  }
+  .box__f--front,
+  .box__f--back {
+    width: 110px;
+    height: 140px;
+  }
+  .box__f--left,
+  .box__f--right {
+    width: 60px;
+    height: 140px;
+    left: 25px;
+  }
+  .box__f--top,
+  .box__f--bottom {
+    width: 110px;
+    height: 60px;
+    top: 40px;
+  }
+  .box__f--front {
+    transform: translateZ(30px);
+  }
+  .box__f--front b {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    letter-spacing: -0.03em;
+  }
+  .box__f--front i {
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--pink-soft);
+  }
+  .box__f--back {
+    transform: rotateY(180deg) translateZ(30px);
+    background: var(--violet-900);
+  }
+  .box__f--left {
+    transform: rotateY(-90deg) translateZ(55px);
+    background: var(--violet);
+  }
+  .box__f--right {
+    transform: rotateY(90deg) translateZ(55px);
+    background: var(--violet-900);
+    align-content: start;
+    gap: 6px;
+  }
+  .box__f--right i {
+    height: 4px;
+    border-radius: 2px;
+    background: rgb(245 207 249 / 0.5);
+  }
+  .box__f--top {
+    transform: rotateX(90deg) translateZ(70px);
+    background: var(--orchid);
+  }
+  .box__f--bottom {
+    transform: rotateX(-90deg) translateZ(70px);
+  }
+  @keyframes boxspin {
+    0%,
+    100% {
+      transform: rotateX(-16deg) rotateY(-30deg);
+    }
+    50% {
+      transform: rotateX(-16deg) rotateY(150deg);
+    }
+  }
+  .box__steps {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    gap: 6px;
+    padding: 0;
+    list-style: none;
+  }
+  .box__steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px 5px 6px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--night);
+    font-size: 0.68rem;
+    font-weight: 500;
+    box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.4);
+    animation: stepin 6s var(--ease-out) infinite;
+    animation-delay: calc(var(--i) * 0.4s);
+  }
+  .box__steps li :global(svg) {
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--pink-soft);
+  }
+  @keyframes stepin {
+    0% {
+      opacity: 0;
+      translate: 12px 0;
+    }
+    12%,
+    85% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ----- palco (Consultor Nota 10) ----- */
+  .stage {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(80% 60% at 50% 30%, #a1009a, transparent 70%);
+  }
+  .stage__screens {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 22%;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+  .stage__led {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    height: 70px;
+    border-radius: 6px;
+    background: #12001c;
+    border: 2px solid #2a0a3f;
+    color: var(--pink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    box-shadow: 0 0 30px rgb(245 207 249 / 0.25);
+  }
+  .stage__led--main {
+    height: 100px;
+    background: radial-gradient(circle at 50% 50%, #d55bcf, #7c0077);
+    animation: led 3s ease-in-out infinite;
+  }
+  .stage__led--main b {
+    font-family: var(--font-display);
+    font-size: 3.2rem;
+    color: #fff;
+    letter-spacing: -0.05em;
+  }
+  @keyframes led {
+    50% {
+      filter: hue-rotate(-40deg) brightness(1.15);
+    }
+  }
+  .stage__run {
+    white-space: nowrap;
+    animation: run 6s linear infinite;
+  }
+  .stage__run--rev {
+    animation-direction: reverse;
+  }
+  @keyframes run {
+    from {
+      transform: translateX(30%);
+    }
+    to {
+      transform: translateX(-60%);
+    }
+  }
+  .stage__beam {
+    position: absolute;
+    top: -10%;
+    width: 40%;
+    height: 90%;
+    background: linear-gradient(rgb(245 207 249 / 0.35), transparent);
+    clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+    transform-origin: top center;
+    animation: beam 5s ease-in-out infinite;
+  }
+  .stage__beam--l {
+    left: 4%;
+  }
+  .stage__beam--r {
+    right: 4%;
+    animation-delay: -2.5s;
+  }
+  @keyframes beam {
+    0%,
+    100% {
+      rotate: -14deg;
+    }
+    50% {
+      rotate: 14deg;
+    }
+  }
+  .stage__floor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 30%;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.5));
+  }
+  .stage__crowd {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+  }
+  .stage__crowd i {
+    width: 14px;
+    height: var(--h);
+    border-radius: 7px 7px 0 0;
+    background: #12001c;
+    animation: cheer 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.17s);
+  }
+  @keyframes cheer {
+    50% {
+      translate: 0 -4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .art *,
+    .art *::before {
+      animation: none !important;
+    }
+  }
+</style>

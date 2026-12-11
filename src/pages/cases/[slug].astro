@@ -1,0 +1,458 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CaseArt from '../../components/CaseArt.astro';
+import { cases, type CaseSection, type CaseStudy } from '../../data/cases';
+
+export const getStaticPaths = (() =>
+  cases.map((item, i) => ({
+    params: { slug: item.slug },
+    props: { item, next: cases[(i + 1) % cases.length] },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  item: CaseStudy;
+  next: CaseStudy;
+}
+
+const { item, next } = Astro.props;
+const total = String(cases.length).padStart(2, '0');
+const before: CaseSection[] = item.sections;
+const after: CaseSection[] = item.after ?? [];
+---
+
+<BaseLayout title={`${item.title} | Jessiane Barros`} description={`${item.discipline} ${item.demonstrates}`}>
+  <article class="cs">
+    <div class="t-roxo cs-top">
+    <header class="cs-hero wrap">
+      <span class="cs-hero__ghost" aria-hidden="true">{item.number}</span>
+      <div class="sec-head__top">
+        <a href="/#projetos" class="label ulink">← Todos os projetos</a>
+        <span class="label">Case {item.number} / {total}</span>
+      </div>
+
+      <h1 class="cs-hero__title">
+        <span class="mask"><span>{item.title}</span></span>
+      </h1>
+
+      <div class="cs-hero__meta">
+        <p class="cs-hero__disc reveal" style="--d:2">{item.discipline}</p>
+        <ul role="list" class="cs-hero__tags reveal" style="--d:3">
+          {item.tags.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+    </header>
+
+    <div class="cs-cover wrap reveal" style="--d:3">
+      <div class="cs-cover__frame" data-cover>
+        <CaseArt item={item} />
+      </div>
+    </div>
+    </div>
+
+    <div class="t-branco" data-light>
+
+    <div class="cs-body wrap">
+      {
+        before.map((s, i) => (
+          <section class="block">
+            <div class="block__aside">
+              <span class="block__n">{String(i + 1).padStart(2, '0')}</span>
+              <h2 class="block__label">{s.label}</h2>
+            </div>
+            <div class="block__content reveal">
+              {s.body?.map((p) => <p>{p}</p>)}
+              {s.items && (
+                <ol role="list" class="items">
+                  {s.items.map((it, j) => (
+                    <li>
+                      <span class="items__n">{String(j + 1).padStart(2, '0')}</span>
+                      <span>
+                        {it.title && <strong>{it.title}</strong>}
+                        {it.text}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    </div>
+
+    {
+      item.results && (
+        <section class="results t-roxo" aria-labelledby="resultados">
+          <div class="wrap">
+            <div class="sec-head__top">
+              <span class="label label--accent" id="resultados">
+                Resultados
+              </span>
+              <span class="label">Dados das campanhas</span>
+            </div>
+            {item.results.map((group) => (
+              <div class="results__group">
+                <h2 class="results__title">{group.title}</h2>
+                <dl class:list={['metrics', `metrics--${group.metrics.length}`]}>
+                  {group.metrics.map((m, k) => (
+                    <div class="metric reveal" style={`--d:${k}`}>
+                      <dt>{m.label}</dt>
+                      <dd data-count={m.value}>{m.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+            {item.resultsNote && <p class="results__note">{item.resultsNote}</p>}
+          </div>
+        </section>
+      )
+    }
+
+    <div class="t-branco" data-light>
+    {
+      after.length > 0 && (
+        <div class="cs-body wrap">
+          {after.map((s) => (
+            <section class="block">
+              <div class="block__aside">
+                <h2 class="block__label">{s.label}</h2>
+              </div>
+              <div class="block__content reveal">{s.body?.map((p) => <p>{p}</p>)}</div>
+            </section>
+          ))}
+        </div>
+      )
+    }
+
+    <section class="takeaway wrap">
+      <span class="label label--accent">O que esse projeto demonstra</span>
+      <p class="takeaway__text reveal">{item.demonstrates}</p>
+    </section>
+
+    </div>
+
+    <nav class="next t-roxo" aria-label="Próximo case">
+      <a href={`/cases/${next.slug}/`} class="next__link" data-cursor-text="Próximo" data-astro-prefetch>
+        <span class="wrap next__top">
+          <span class="label">Próximo case</span>
+          <span class="label">{next.number} / {total}</span>
+        </span>
+        <span class="wrap next__title">
+          <span>{next.title}</span>
+          <span class="next__arrow" aria-hidden="true">→</span>
+        </span>
+      </a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .cs-hero {
+    position: relative;
+    display: grid;
+    gap: clamp(28px, 4vw, 56px);
+    padding-top: 120px;
+    padding-bottom: clamp(48px, 6vw, 88px);
+    isolation: isolate;
+  }
+  .cs-hero__ghost {
+    position: absolute;
+    right: var(--gutter);
+    top: 70px;
+    z-index: -1;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 600;
+    font-size: clamp(10rem, 4rem + 26vw, 34rem);
+    line-height: 0.8;
+    letter-spacing: -0.07em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(245 207 249 / 0.35);
+  }
+  .cs-hero__title {
+    max-width: 16ch;
+    font-size: var(--fs-xl);
+  }
+  .cs-hero__meta {
+    display: grid;
+    gap: 24px;
+  }
+  .cs-hero__disc {
+    max-width: 32ch;
+    font-size: var(--fs-lead);
+    color: var(--text-soft);
+  }
+  .cs-hero__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cs-hero__tags li {
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .cs-top {
+    padding-bottom: clamp(40px, 6vw, 80px);
+  }
+  .cs-cover__frame {
+    height: clamp(320px, 50vw, 520px);
+    border-radius: var(--r-l);
+    overflow: hidden;
+  }
+
+  .cs-body {
+    padding-block: var(--section-y);
+  }
+  .block {
+    display: grid;
+    gap: 20px;
+    padding-block: clamp(36px, 5vw, 64px);
+    border-top: 1px solid var(--line);
+  }
+  .block:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .block__aside {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .block__n {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .block__label {
+    font-size: var(--fs-m);
+  }
+  .block__content {
+    display: grid;
+    gap: 20px;
+    max-width: 62ch;
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: var(--text-soft);
+  }
+  .block__content > p:first-child {
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .items {
+    border-top: 1px solid var(--line);
+  }
+  .items li {
+    display: grid;
+    grid-template-columns: 3ch 1fr;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .items__n {
+    padding-top: 3px;
+    font-size: 0.72rem;
+    color: var(--text-faint);
+  }
+  .items strong {
+    display: block;
+    margin-bottom: 2px;
+    font-family: var(--font-display);
+    font-stretch: 108%;
+    font-weight: 600;
+    font-size: 1.12rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  /* Resultados: faixa clara com números grandes */
+  .results {
+    padding-block: var(--section-y);
+  }
+  .results__group {
+    margin-top: clamp(40px, 6vw, 80px);
+  }
+  .results__title {
+    margin-bottom: 28px;
+    font-size: var(--fs-m);
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--text);
+  }
+  .metric {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 28px 20px 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .metric dd {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 600;
+    font-size: clamp(2.2rem, 0.8rem + 3.4vw, 4.6rem);
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric dt {
+    max-width: 22ch;
+    font-size: 0.92rem;
+    color: var(--text-soft);
+  }
+  .results__note {
+    max-width: 76ch;
+    margin-top: 36px;
+    font-size: 0.88rem;
+    color: var(--text-soft);
+  }
+
+  .takeaway {
+    display: grid;
+    gap: 28px;
+    padding-block: var(--section-y);
+  }
+  .takeaway__text {
+    max-width: 26ch;
+    font-family: var(--font-display);
+    font-stretch: 108%;
+    font-weight: 500;
+    font-size: var(--fs-l);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .next {
+    border-top: 1px solid var(--line);
+  }
+  .next__link {
+    position: relative;
+    display: grid;
+    gap: 24px;
+    padding-block: clamp(40px, 6vw, 80px);
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .next__link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--white);
+    transform: translateY(101%);
+    transition: transform 0.9s var(--ease-out);
+  }
+  .next__link:hover::before {
+    transform: none;
+  }
+  .next__link:hover {
+    color: var(--violet-700);
+  }
+  .next__link:hover .label {
+    color: var(--violet-700);
+  }
+  .next__top {
+    display: flex;
+    justify-content: space-between;
+  }
+  .next__title {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px;
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 500;
+    font-size: var(--fs-xl);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+  .next__arrow {
+    transition: transform 0.8s var(--ease-out);
+  }
+  .next__link:hover .next__arrow {
+    transform: translateX(1vw) rotate(-45deg);
+  }
+
+  @media (min-width: 900px) {
+    .cs-hero__meta {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+    .cs-cover__frame {
+      height: 560px;
+    }
+    .block {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 4vw;
+    }
+    .block__aside {
+      position: sticky;
+      top: 96px;
+      align-self: start;
+    }
+    .metrics--3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .metrics--4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .metrics--4 .metric dd {
+      font-size: clamp(2.2rem, 0.6rem + 2.9vw, 4.2rem);
+    }
+    .takeaway {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 4vw;
+    }
+  }
+</style>
+
+<script>
+  // Números sobem de zero até o valor real quando aparecem (formato pt-BR)
+  const els = document.querySelectorAll<HTMLElement>('[data-count]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!still && 'IntersectionObserver' in window) {
+    const fmt = new Intl.NumberFormat('pt-BR');
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          const el = en.target as HTMLElement;
+          io.unobserve(el);
+          const raw = el.dataset.count ?? '';
+          const target = Number(raw.replace(/\./g, ''));
+          if (!Number.isFinite(target)) continue;
+          const t0 = performance.now();
+          const dur = 1600;
+          const step = (t: number) => {
+            const k = Math.min(1, (t - t0) / dur);
+            const eased = 1 - Math.pow(1 - k, 4);
+            el.textContent = fmt.format(Math.round(target * eased));
+            if (k < 1) requestAnimationFrame(step);
+            else el.textContent = raw;
+          };
+          requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.4 },
+    );
+    els.forEach((el) => io.observe(el));
+  }
+</script>

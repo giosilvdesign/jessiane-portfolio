@@ -1,0 +1,831 @@
+---
+/**
+ * Competências + experiência — fundo branco. Versões:
+ * A Três cards com ícones por habilidade + faixa de ferramentas
+ * B Abas com habilidades em chips
+ * C Órbita: habilidades girando em volta da foto
+ * D Tela de apps: cada habilidade é um ícone de app
+ */
+import { Image } from 'astro:assets';
+import portrait from '../../assets/jessiane.jpg';
+import Icon, { type IconName } from '../ui/Icon.astro';
+import { experience, marqueeWords, skills } from '../../data/site';
+
+interface Props {
+  v?: 'A' | 'B' | 'C' | 'D';
+  anchor?: boolean;
+}
+const { v = 'A', anchor = true } = Astro.props;
+const uid = `tabs-${Math.random().toString(36).slice(2, 7)}`;
+
+const rules: [RegExp, IconName][] = [
+  [/Meta/i, 'instagram'],
+  [/Google/i, 'search'],
+  [/embalag/i, 'package'],
+  [/Evento/i, 'star'],
+  [/conteúdo/i, 'pen'],
+  [/Lançamento/i, 'zap'],
+  [/marca/i, 'sparkle'],
+  [/Planejamento/i, 'route'],
+  [/métricas/i, 'chart'],
+  [/Campanhas/i, 'target'],
+  [/Estratégia de campanhas/i, 'target'],
+  [/Distribuição/i, 'send'],
+  [/oportunidades de mídia/i, 'eye'],
+  [/jornada/i, 'filter'],
+  [/Segmentação/i, 'grid'],
+  [/Integração/i, 'loop'],
+  [/vendedores/i, 'brief'],
+  [/CRM/i, 'users'],
+];
+const iconFor = (s: string): IconName => rules.find(([r]) => r.test(s))?.[1] ?? 'check';
+const groupIcons: IconName[] = ['megaphone', 'target', 'users'];
+const short = (s: string) => s.replace(/ conforme.*| com maior.*| por CRM/, '').replace('Direcionamento de oportunidades para vendedores', 'Oportunidades para vendas');
+// rótulo de uma palavra para a órbita
+const tinyRules: [RegExp, string][] = [
+  [/^Meta/, "Meta Ads"], [/^Google/, "Google Ads"], [/tráfego/i, "Tráfego"], [/métricas/i, "Métricas"],
+  [/oportunidades de mídia/i, "Oportunidades"], [/^Acompanhamento/, "CRM"], [/jornada/i, "Jornada"],
+  [/^Direcionamento/, "Vendas"], [/conteúdo$/i, "Conteúdo"], [/^Estratégia de campanhas/, "Campanhas"],
+  [/embalagens/i, "Embalagens"], [/^Eventos/, "Eventos"], [/^Lançamento/, "Lançamentos"],
+  [/^Planejamento/, "Planejamento"], [/^Posicionamento/, "Posicionamento"], [/^Distribuição/, "Distribuição"],
+  [/^Segmentação/, "Segmentação"], [/^Integração/, "Integração"],
+];
+const tiny = (s: string) => tinyRules.find(([r]) => r.test(s))?.[1] ?? s.split(" ")[0];
+const all = skills.flatMap((g, gi) => g.items.map((it) => ({ it, gi })));
+const ring1 = all.filter((_, i) => i % 2 === 0);
+const ring2 = all.filter((_, i) => i % 2 === 1);
+const eduIcons: IconName[] = ['instagram', 'target', 'video', 'image'];
+---
+
+<section class:list={['sec t-branco comp', `comp--${v.toLowerCase()}`]} id={anchor ? 'competencias' : undefined} data-light>
+  <div class="container">
+    <div class="head">
+      <div class="head__l">
+        <span class="tag">(05) Competências</span>
+        <h2 class="title">
+          <span class="mask"><span>Da marca ao lead,</span></span>
+          <span class="mask" style="--d:1">
+            <span>
+              <span class="hl" data-hl>de ponta</span> a ponta.
+            </span>
+          </span>
+        </h2>
+      </div>
+      <div class="head__r reveal" style="--d:2">
+        <p>Marketing e comunicação, mídia paga e performance, CRM e gestão de leads: três frentes que funcionam juntas.</p>
+      </div>
+    </div>
+
+    {
+      v === 'A' && (
+        <>
+          <div class="a">
+            {skills.map((g, i) => (
+              <div class:list={['a__card reveal', i === 1 && 'a__card--dark']} style={`--d:${i}`}>
+                <div class="a__top">
+                  <span class="ico">
+                    <Icon name={groupIcons[i]} />
+                  </span>
+                  <span class="mono">0{i + 1}</span>
+                </div>
+                <h3>{g.title}</h3>
+                <ul role="list">
+                  {g.items.map((it) => (
+                    <li>
+                      <Icon name={iconFor(it)} size={16} />
+                      {short(it)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div class="a__marquee" aria-hidden="true">
+            <div class="a__run">
+              {[...marqueeWords, ...marqueeWords].map((w) => (
+                <span>
+                  <Icon name={iconFor(w)} size={18} />
+                  {w}
+                </span>
+              ))}
+            </div>
+          </div>
+        </>
+      )
+    }
+
+    {
+      v === 'B' && (
+        <div class="b" data-tabs>
+          <div class="b__tabs" role="tablist" aria-label="Áreas">
+            {skills.map((g, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`${uid}-t${i}`}
+                aria-controls={`${uid}-p${i}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+              >
+                <Icon name={groupIcons[i]} size={18} />
+                {g.title}
+                <span class="mono">{g.items.length}</span>
+              </button>
+            ))}
+          </div>
+          {skills.map((g, i) => (
+            <ul role="tabpanel" class="b__panel" id={`${uid}-p${i}`} aria-labelledby={`${uid}-t${i}`} hidden={i !== 0}>
+              {g.items.map((it, j) => (
+                <li style={`--j:${j}`}>
+                  <span class="ico">
+                    <Icon name={iconFor(it)} />
+                  </span>
+                  {it}
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      v === 'C' && (
+        <div class="c">
+          <div class="c__orbit" aria-hidden="true">
+            <span class="c__ring c__ring--1">
+              {ring1.map((s, i) => (
+                <span class="c__sat" style={`--a:${(i / ring1.length) * 360}deg`}>
+                  <span class:list={['c__chip', `g${s.gi}`]}>
+                    <Icon name={iconFor(s.it)} size={14} />
+                    {tiny(s.it)}
+                  </span>
+                </span>
+              ))}
+            </span>
+            <span class="c__ring c__ring--2">
+              {ring2.map((s, i) => (
+                <span class="c__sat" style={`--a:${(i / ring2.length) * 360}deg`}>
+                  <span class:list={['c__chip', `g${s.gi}`]}>
+                    <Icon name={iconFor(s.it)} size={14} />
+                    {tiny(s.it)}
+                  </span>
+                </span>
+              ))}
+            </span>
+            <span class="c__me">
+              <Image src={portrait} alt="" width={240} height={240} />
+            </span>
+          </div>
+          <ul role="list" class="c__legend">
+            {skills.map((g, i) => (
+              <li class="reveal" style={`--d:${i}`}>
+                <span class:list={['c__dot', `g${i}`]} />
+                <b>{g.title}</b>
+                <span>{g.items.map(short).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      v === 'D' && (
+        <div class="d reveal">
+          <div class="d__phone">
+            <div class="d__status mono">
+              <span>09:41</span>
+              <span>
+                <Icon name="wifi" size={14} />
+                <Icon name="battery" size={16} />
+              </span>
+            </div>
+            {skills.map((g, gi) => (
+              <div class="d__group">
+                <span class="mono">{g.title}</span>
+                <ul role="list" class="d__apps">
+                  {g.items.map((it, j) => (
+                    <li style={`--j:${j + gi * 3}`}>
+                      <span class:list={['d__app', `g${gi}`]}>
+                        <Icon name={iconFor(it)} />
+                        {gi === 1 && j === 0 && <span class="d__badge">3</span>}
+                      </span>
+                      <span class="d__lbl">{short(it)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div class="d__dock">
+              {groupIcons.map((ic, i) => (
+                <span class:list={['d__app', `g${i}`]}>
+                  <Icon name={ic} />
+                </span>
+              ))}
+              <span class="d__app d__app--me">
+                <Image src={portrait} alt="" width={80} height={80} />
+              </span>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    <div class="exp">
+      <div class="exp__job reveal">
+        <div class="exp__top">
+          <span class="ico">
+            <Icon name="brief" />
+          </span>
+          <span class="tag">Experiência complementar</span>
+        </div>
+        <h3>{experience.company}</h3>
+        <span class="exp__role">{experience.role}</span>
+        {experience.text.map((p) => <p>{p}</p>)}
+        <ul role="list" class="exp__chips">
+          {['Redes sociais', 'Google Meu Negócio', 'Meta Ads', 'Google Ads', 'CRM'].map((c) => (
+            <li>{c}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="exp__edu reveal" style="--d:1">
+        <span class="tag">Formação complementar</span>
+        <ul role="list">
+          {experience.education.map((e, i) => (
+            <li>
+              <span class="ico ico--line">
+                <Icon name={eduIcons[i]} />
+              </span>
+              <span>
+                <strong>{e.course}</strong>
+                <span>{e.place}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .g0 {
+    --g: var(--violet-700);
+    --g-ink: #fff;
+  }
+  .g1 {
+    --g: var(--night);
+    --g-ink: var(--pink-soft);
+  }
+  .g2 {
+    --g: var(--orchid);
+    --g-ink: #fff;
+  }
+
+  /* ---------- A ---------- */
+  .a {
+    display: grid;
+    gap: 12px;
+  }
+  .a__card {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    padding: 24px;
+    border-radius: var(--r-l);
+    background: #fff;
+  }
+  .a__card--dark {
+    background: var(--night);
+    color: var(--cream);
+  }
+  .a__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .a__top .mono {
+    opacity: 0.45;
+  }
+  .a__card h3 {
+    font-size: 1.8rem;
+    letter-spacing: -0.035em;
+  }
+  .a__card ul {
+    display: grid;
+    gap: 6px;
+  }
+  .a__card li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--bg);
+    font-size: 0.92rem;
+    transition:
+      background-color 0.3s,
+      transform 0.4s var(--ease-out);
+  }
+  .a__card li :global(svg) {
+    flex: none;
+    color: var(--violet-700);
+  }
+  .a__card--dark li {
+    background: rgb(253 248 244 / 0.06);
+  }
+  .a__card--dark li :global(svg) {
+    color: var(--pink-soft);
+  }
+  .a__card li:hover {
+    transform: translateX(4px);
+    background: var(--pink-soft);
+    color: var(--night);
+  }
+  .a__marquee {
+    margin-top: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .a__run {
+    display: flex;
+    width: max-content;
+    animation: run 30s linear infinite;
+  }
+  .a__run span {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.15rem;
+    color: var(--night);
+    white-space: nowrap;
+  }
+  @keyframes run {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (min-width: 900px) {
+    .a {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* ---------- B: abas ---------- */
+  .b {
+    display: grid;
+    gap: 20px;
+  }
+  .b__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: #fff;
+    width: max-content;
+    max-width: 100%;
+  }
+  .b__tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 0.92rem;
+    color: var(--text-soft);
+    transition:
+      background-color 0.4s,
+      color 0.4s;
+  }
+  .b__tabs .mono {
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 0.64rem;
+  }
+  .b__tabs button[aria-selected='true'] {
+    background: var(--night);
+    color: var(--cream);
+  }
+  .b__tabs button[aria-selected='true'] .mono {
+    background: var(--pink-soft);
+    color: var(--night);
+  }
+  .b__panel {
+    display: grid;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+  }
+  .b__panel li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px 14px 14px;
+    border-radius: 22px;
+    background: #fff;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    animation: chip-in 0.7s var(--ease-out) both;
+    animation-delay: calc(var(--j) * 60ms);
+  }
+  @keyframes chip-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+  }
+  @media (min-width: 800px) {
+    .b__panel {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .b__panel {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* ---------- C: órbita ---------- */
+  .c {
+    display: grid;
+    gap: 48px;
+    align-items: center;
+  }
+  .c__orbit {
+    position: relative;
+    width: min(100%, 600px);
+    aspect-ratio: 1;
+    justify-self: center;
+    container-type: inline-size;
+  }
+  .c__ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: 1px dashed rgb(22 0 37 / 0.18);
+    animation: orbit 60s linear infinite;
+  }
+  .c__ring--1 {
+    width: 96%;
+    aspect-ratio: 1;
+    --rad: 48%;
+  }
+  .c__ring--2 {
+    width: 62%;
+    aspect-ratio: 1;
+    animation-direction: reverse;
+    animation-duration: 46s;
+  }
+  .c__sat {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    rotate: var(--a);
+  }
+  .c__chip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 999px;
+    background: var(--g);
+    color: var(--g-ink);
+    font-size: 0.7rem;
+    font-weight: 500;
+    white-space: nowrap;
+    translate: -50% -50%;
+    box-shadow: 0 10px 20px -12px rgb(22 0 37 / 0.5);
+    animation: counter 60s linear infinite;
+  }
+  .c__ring--1 .c__chip {
+    top: -48cqw;
+  }
+  .c__ring--2 .c__chip {
+    top: -31cqw;
+    animation-direction: reverse;
+    animation-duration: 46s;
+  }
+  .c__sat .c__chip {
+    rotate: calc(var(--a) * -1);
+  }
+  @keyframes orbit {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes counter {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+  @media (max-width: 600px) {
+    .c__ring--1 {
+      width: 84%;
+    }
+    .c__ring--1 .c__chip {
+      top: -42cqw;
+    }
+    .c__ring--2 {
+      width: 56%;
+    }
+    .c__ring--2 .c__chip {
+      top: -28cqw;
+    }
+    .c__chip {
+      font-size: 0.6rem;
+      padding: 4px 9px 4px 6px;
+    }
+  }
+  .c__me {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    padding: 5px;
+    border-radius: 50%;
+    background: conic-gradient(from 200deg, var(--pink-soft), var(--hot), var(--violet), var(--pink-soft));
+  }
+  .c__me :global(img) {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--bg);
+  }
+  .c__legend {
+    display: grid;
+    gap: 10px;
+  }
+  .c__legend li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    padding: 18px;
+    border-radius: 22px;
+    background: #fff;
+  }
+  .c__legend b {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+  .c__legend li > span:last-child {
+    grid-column: 2;
+    font-size: 0.86rem;
+    color: var(--text-soft);
+  }
+  .c__dot {
+    width: 14px;
+    height: 14px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: var(--g);
+  }
+  @media (min-width: 1000px) {
+    .c {
+      grid-template-columns: 1.3fr 1fr;
+    }
+  }
+
+  /* ---------- D: tela de apps ---------- */
+  .d {
+    display: grid;
+    place-items: center;
+    padding: clamp(24px, 4vw, 56px) 0;
+    border-radius: var(--r-l);
+    background: radial-gradient(60% 70% at 50% 40%, var(--pink-soft), transparent 70%), var(--lilac);
+  }
+  .d__phone {
+    display: grid;
+    gap: 18px;
+    width: min(100%, 420px);
+    padding: 16px 20px 14px;
+    border-radius: 44px;
+    border: 8px solid var(--night);
+    background: linear-gradient(170deg, var(--violet-700), var(--night-2) 70%);
+    color: #fff;
+    box-shadow: 0 40px 80px -30px rgb(22 0 37 / 0.6);
+  }
+  .d__status {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+  }
+  .d__status span:last-child {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .d__group > .mono {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 0.58rem;
+    opacity: 0.7;
+  }
+  .d__apps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px 10px;
+  }
+  .d__apps li {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    animation: app-in 0.6s cubic-bezier(0.34, 1.6, 0.64, 1) both;
+    animation-delay: calc(var(--j) * 50ms + 200ms);
+  }
+  @keyframes app-in {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+  .d__app {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    background: var(--g);
+    color: var(--g-ink);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+    transition: scale 0.4s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+  .d__app.g1 {
+    background: #fff;
+    color: var(--violet-700);
+  }
+  .d__apps li:hover .d__app {
+    scale: 1.12;
+  }
+  .d__badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--hot);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+  .d__lbl {
+    max-width: 76px;
+    font-size: 0.6rem;
+    line-height: 1.2;
+    text-align: center;
+    opacity: 0.92;
+  }
+  .d__dock {
+    display: flex;
+    justify-content: space-around;
+    padding: 10px;
+    border-radius: 26px;
+    background: rgb(255 255 255 / 0.16);
+    backdrop-filter: blur(10px);
+  }
+  .d__app--me {
+    overflow: hidden;
+    padding: 0;
+  }
+  .d__app--me :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---------- Experiência ---------- */
+  .exp {
+    display: grid;
+    gap: 12px;
+    margin-top: clamp(48px, 7vw, 96px);
+  }
+  .exp__job,
+  .exp__edu {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    padding: clamp(22px, 3vw, 36px);
+    border-radius: var(--r-l);
+    background: #fff;
+  }
+  .exp__job {
+    background: var(--night);
+    color: var(--cream);
+  }
+  .exp__job .tag {
+    background: rgb(253 248 244 / 0.06);
+    color: rgb(253 248 244 / 0.7);
+    border-color: rgb(253 248 244 / 0.14);
+  }
+  .exp__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .exp__job h3 {
+    font-size: var(--fs-l);
+  }
+  .exp__role {
+    color: var(--pink-soft);
+    font-weight: 500;
+  }
+  .exp__job p {
+    max-width: 60ch;
+    color: rgb(253 248 244 / 0.7);
+  }
+  .exp__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .exp__chips li {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgb(253 248 244 / 0.16);
+    font-size: 0.78rem;
+  }
+  .exp__edu ul {
+    display: grid;
+    gap: 8px;
+  }
+  .exp__edu li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 18px;
+    background: var(--bg);
+  }
+  .exp__edu li > span:last-child {
+    display: grid;
+    gap: 2px;
+  }
+  .exp__edu strong {
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .exp__edu li > span:last-child span {
+    font-size: 0.84rem;
+    color: var(--text-soft);
+  }
+  @media (min-width: 1000px) {
+    .exp {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+</style>
+
+<script>
+  // B: abas acessíveis (clique e setas)
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (i: number) => {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const n = (i + d + tabs.length) % tabs.length;
+        select(n);
+        tabs[n].focus();
+      });
+    });
+  });
+</script>

@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Página não encontrada · Jessiane Barros">
+  <section class="nf wrap">
+    <span class="label label--accent">Erro 404</span>
+    <h1><span class="mask"><span>Esta página saiu do planejamento.</span></span></h1>
+    <a href="/" class="ulink nf__back">← Voltar para o início</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    display: grid;
+    align-content: center;
+    gap: 32px;
+    min-height: 90svh;
+    padding-top: 120px;
+  }
+  h1 {
+    max-width: 14ch;
+    font-size: var(--fs-xl);
+  }
+  .nf__back {
+    justify-self: start;
+    font-size: 1.1rem;
+  }
+</style>

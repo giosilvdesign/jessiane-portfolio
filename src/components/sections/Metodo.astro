@@ -1,0 +1,771 @@
+---
+/**
+ * Método — fundo roxo. Versões:
+ * A Ciclo: órbita com as 5 etapas; a etapa ativa passeia sozinha
+ * B Cards com ícone e linha de conexão animada
+ * C Número fixo + anel de progresso que acompanha o scroll
+ * D Quadro de tarefas: as etapas vão sendo concluídas
+ */
+import Btn from '../ui/Btn.astro';
+import Icon from '../ui/Icon.astro';
+import { approach } from '../../data/site';
+
+interface Props {
+  v?: 'A' | 'B' | 'C' | 'D';
+  anchor?: boolean;
+}
+const { v = 'A', anchor = true } = Astro.props;
+const icons = ['search', 'eye', 'route', 'zap', 'trend'] as const;
+const steps = approach.steps.map((s, i) => ({ ...s, icon: icons[i] }));
+---
+
+<section class:list={['sec t-roxo met', `met--${v.toLowerCase()}`]} id={anchor ? 'metodo' : undefined}>
+  <div class="container">
+    <div class="head">
+      <div class="head__l">
+        <span class="tag">(04) Método</span>
+        <h2 class="title">
+          <span class="mask"><span>Cinco etapas.</span></span>
+          <span class="mask" style="--d:1">
+            <span>
+              Um <span class="hl" data-hl>ciclo</span> contínuo.
+            </span>
+          </span>
+        </h2>
+      </div>
+      <div class="head__r reveal" style="--d:2">
+        <p>{approach.intro} Cada iniciativa ensina algo, e o aprendizado alimenta a próxima.</p>
+        <span class="mono met__close">{approach.closing.join(' ')}</span>
+      </div>
+    </div>
+
+    {
+      v === 'A' && (
+        <div class="a" data-cycle>
+          <div class="orbit reveal" aria-hidden="true">
+            <svg class="orbit__ring" viewBox="0 0 400 400">
+              <circle cx="200" cy="200" r="170" />
+              <circle cx="200" cy="200" r="170" class="orbit__arc" pathLength="100" />
+            </svg>
+            {steps.map((s, i) => {
+              const ang = (i / steps.length) * Math.PI * 2 - Math.PI / 2;
+              return (
+                <button
+                  type="button"
+                  class:list={['orbit__node', i === 0 && 'is-on']}
+                  style={`--x:${50 + Math.cos(ang) * 42.5}%;--y:${50 + Math.sin(ang) * 42.5}%`}
+                  data-step={i}
+                  tabindex="-1"
+                >
+                  <Icon name={s.icon} />
+                  <span class="mono">{s.n}</span>
+                </button>
+              );
+            })}
+            <div class="orbit__core">
+              <Icon name="loop" size={26} />
+            </div>
+          </div>
+          <div class="a__panel">
+            <ol role="list" class="a__list">
+              {steps.map((s, i) => (
+                <li class:list={[i === 0 && 'is-on']} data-item={i}>
+                  <button type="button" data-step={i}>
+                    <span class="mono">{s.n}</span>
+                    <b>{s.title}</b>
+                    <span class="a__bar">
+                      <i />
+                    </span>
+                  </button>
+                  <p>{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      v === 'B' && (
+        <div class="b">
+          <svg class="b__line" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 10 H1000" />
+          </svg>
+          <ol role="list" class="b__grid">
+            {steps.map((s, i) => (
+              <li class="b__card reveal" style={`--d:${i}`}>
+                <div class="b__top">
+                  <span class="ico">
+                    <Icon name={s.icon} />
+                  </span>
+                  <span class="mono">{s.n}/05</span>
+                </div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+
+    {
+      v === 'C' && (
+        <div class="c" data-sticky-steps>
+          <div class="c__aside" aria-hidden="true">
+            <div class="c__ring">
+              <svg viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="88" />
+                <circle cx="100" cy="100" r="88" class="c__prog" pathLength="100" data-prog />
+              </svg>
+              <span class="num" data-num>
+                01
+              </span>
+            </div>
+            <span class="c__name" data-name>
+              {steps[0].title}
+            </span>
+          </div>
+          <ol role="list" class="c__list">
+            {steps.map((s) => (
+              <li class="c__step" data-step={s.n} data-title={s.title}>
+                <span class="ico">
+                  <Icon name={s.icon} />
+                </span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+
+    {
+      v === 'D' && (
+        <div class="panel panel--night d reveal" data-board>
+          <div class="d__top">
+            <span class="mono">
+              <i /> Projeto em andamento
+            </span>
+            <span class="d__pct">
+              <b data-pct>0</b>% concluído
+            </span>
+          </div>
+          <span class="d__track">
+            <i data-track />
+          </span>
+          <ol role="list" class="d__tasks">
+            {steps.map((s, i) => (
+              <li class="d__task" data-task={i}>
+                <span class="d__check">
+                  <Icon name="check" size={16} />
+                </span>
+                <span class="d__txt">
+                  <b>{s.title}</b>
+                  <span>{s.text}</span>
+                </span>
+                <span class="d__st mono">
+                  <span class="d__todo">A fazer</span>
+                  <span class="d__doing">Em andamento</span>
+                  <span class="d__done">Concluído</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div class="d__foot">
+            <span>E então o ciclo recomeça, com o que foi aprendido.</span>
+            <Btn href="#contato" icon="chat" size="sm">
+              Começar um projeto
+            </Btn>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .met__close {
+    max-width: 40ch;
+    color: var(--pink-soft);
+    line-height: 1.7;
+  }
+
+  /* ---------- A: ciclo ---------- */
+  .a {
+    display: grid;
+    gap: 48px;
+    align-items: center;
+  }
+  .orbit {
+    position: relative;
+    width: min(100%, 480px);
+    aspect-ratio: 1;
+    justify-self: center;
+  }
+  .orbit__ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .orbit__ring circle {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 6;
+  }
+  .orbit__ring .orbit__arc {
+    stroke: var(--pink-soft);
+    stroke-width: 3;
+    stroke-dasharray: var(--arc, 20) 100;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+    transition: stroke-dasharray 0.9s var(--ease-out);
+    filter: drop-shadow(0 0 8px rgb(245 207 249 / 0.6));
+  }
+  .orbit__node {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: grid;
+    place-items: center;
+    gap: 2px;
+    width: 74px;
+    height: 74px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--night);
+    border: 1px solid var(--line);
+    color: var(--cream);
+    transition:
+      background-color 0.5s,
+      color 0.5s,
+      scale 0.6s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+  .orbit__node .mono {
+    font-size: 0.58rem;
+    opacity: 0.6;
+  }
+  .orbit__node.is-on {
+    background: var(--pink-soft);
+    color: var(--night);
+    scale: 1.18;
+    box-shadow: 0 0 0 10px rgb(245 207 249 / 0.12);
+  }
+  .orbit__core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 30%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: rgb(253 248 244 / 0.05);
+    border: 1px solid var(--line);
+    color: var(--pink-soft);
+    animation: spin 14s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .a__list {
+    display: grid;
+    gap: 8px;
+  }
+  .a__list li {
+    border-radius: 22px;
+    background: rgb(253 248 244 / 0.04);
+    border: 1px solid var(--line);
+    transition: background-color 0.4s;
+  }
+  .a__list button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 16px;
+    width: 100%;
+    padding: 16px 20px;
+    text-align: left;
+  }
+  .a__list b {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+  .a__list .mono {
+    color: var(--text-faint);
+  }
+  .a__bar {
+    grid-column: 1 / -1;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+    display: none;
+  }
+  .a__bar i {
+    display: block;
+    height: 100%;
+    background: var(--pink-soft);
+    transform-origin: left;
+  }
+  .a__list p {
+    display: none;
+    padding: 0 20px 18px;
+    color: var(--text-soft);
+  }
+  .a__list li.is-on {
+    background: var(--cream);
+    color: var(--night);
+  }
+  .a__list li.is-on .mono {
+    color: var(--violet-700);
+  }
+  .a__list li.is-on p {
+    display: block;
+    color: rgb(22 0 37 / 0.7);
+  }
+  .a__list li.is-on .a__bar {
+    display: block;
+    background: rgb(22 0 37 / 0.1);
+  }
+  .a__list li.is-on .a__bar i {
+    background: var(--violet-700);
+    animation: fill var(--dur, 5s) linear forwards;
+  }
+  .a.is-paused .a__list li.is-on .a__bar i {
+    animation-play-state: paused;
+  }
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @media (min-width: 1000px) {
+    .a {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* ---------- B: cards ---------- */
+  .b {
+    position: relative;
+  }
+  .b__line {
+    display: none;
+  }
+  .b__grid {
+    display: grid;
+    gap: 12px;
+  }
+  .b__card {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    padding: 22px;
+    border-radius: var(--r-m);
+    background: rgb(253 248 244 / 0.05);
+    border: 1px solid var(--line);
+    transition:
+      background-color 0.5s,
+      color 0.5s,
+      transform 0.6s var(--ease-out);
+  }
+  .b__card:hover {
+    background: var(--pink-soft);
+    color: var(--night);
+    transform: translateY(-8px);
+  }
+  .b__card:hover p {
+    color: rgb(22 0 37 / 0.7);
+  }
+  .b__card:hover .ico {
+    background: var(--night);
+    color: var(--pink-soft);
+  }
+  .b__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .b__top .mono {
+    opacity: 0.5;
+  }
+  .b__card h3 {
+    font-size: 1.6rem;
+    letter-spacing: -0.03em;
+  }
+  .b__card p {
+    font-size: 0.92rem;
+    color: var(--text-soft);
+  }
+  @media (min-width: 700px) {
+    .b__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .b__grid {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .b__line {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 44px;
+      width: 100%;
+      height: 20px;
+      z-index: 0;
+    }
+    .b__line path {
+      fill: none;
+      stroke: var(--pink-soft);
+      stroke-width: 2;
+      stroke-dasharray: 6 8;
+      animation: march 1.2s linear infinite;
+      opacity: 0.6;
+    }
+    .b__grid {
+      position: relative;
+      z-index: 1;
+    }
+  }
+  @keyframes march {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+
+  /* ---------- C: número fixo + anel ---------- */
+  .c {
+    display: grid;
+    gap: 32px;
+  }
+  .c__aside {
+    display: none;
+  }
+  .c__step {
+    display: grid;
+    gap: 14px;
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
+  }
+  .c__step h3 {
+    font-size: var(--fs-l);
+  }
+  .c__step p {
+    max-width: 44ch;
+    font-size: var(--fs-lead);
+    color: var(--text-soft);
+  }
+  @media (min-width: 900px) {
+    .c {
+      grid-template-columns: 1fr 1fr;
+      gap: 6vw;
+    }
+    .c__aside {
+      position: sticky;
+      top: 20vh;
+      align-self: start;
+      display: grid;
+      justify-items: center;
+      gap: 20px;
+    }
+    .c__ring {
+      position: relative;
+      width: min(100%, 360px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+    }
+    .c__ring svg {
+      position: absolute;
+      inset: 0;
+      rotate: -90deg;
+    }
+    .c__ring circle {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 6;
+    }
+    .c__ring .c__prog {
+      stroke: var(--pink-soft);
+      stroke-linecap: round;
+      stroke-dasharray: var(--p, 20) 100;
+      transition: stroke-dasharray 0.7s var(--ease-out);
+    }
+    .c__ring .num {
+      font-size: clamp(6rem, 3rem + 6vw, 9rem);
+      color: var(--pink-soft);
+    }
+    .c__name {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+    .c__step {
+      min-height: 56vh;
+      align-content: center;
+      opacity: 0.3;
+      transition: opacity 0.6s;
+    }
+    .c__step.is-current {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- D: quadro de tarefas ---------- */
+  .d {
+    display: grid;
+    gap: 18px;
+    padding: clamp(20px, 3.5vw, 40px);
+  }
+  .d__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .d__top .mono {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgb(253 248 244 / 0.6);
+  }
+  .d__top i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--hot);
+    animation: live 1.8s infinite;
+  }
+  .d__pct {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+  .d__pct b {
+    font-size: 2rem;
+    color: var(--pink-soft);
+  }
+  .d__track {
+    display: block;
+    height: 6px;
+    border-radius: 6px;
+    background: rgb(253 248 244 / 0.08);
+    overflow: hidden;
+  }
+  .d__track i {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 6px;
+    background: var(--pink-soft);
+    transition: width 0.8s var(--ease-out);
+  }
+  .d__tasks {
+    display: grid;
+    gap: 8px;
+  }
+  .d__task {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 16px;
+    border-radius: 18px;
+    background: rgb(253 248 244 / 0.04);
+    border: 1px solid rgb(253 248 244 / 0.08);
+    transition: background-color 0.5s;
+  }
+  .d__check {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1.5px solid rgb(253 248 244 / 0.3);
+    color: transparent;
+    transition:
+      background-color 0.4s,
+      color 0.4s,
+      border-color 0.4s,
+      scale 0.5s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+  .d__txt {
+    display: grid;
+    gap: 4px;
+  }
+  .d__txt b {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+  .d__txt > span {
+    font-size: 0.9rem;
+    color: rgb(253 248 244 / 0.6);
+  }
+  .d__st {
+    grid-column: 2;
+    font-size: 0.62rem;
+  }
+  .d__st > span {
+    display: none;
+    width: max-content;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .d__todo {
+    background: rgb(253 248 244 / 0.08);
+    color: rgb(253 248 244 / 0.5);
+  }
+  .d__doing {
+    background: var(--hot);
+    color: #fff;
+  }
+  .d__done {
+    background: var(--pink-soft);
+    color: var(--night);
+  }
+  .d__task .d__todo,
+  .d__task.is-doing .d__doing,
+  .d__task.is-done .d__done {
+    display: inline-block;
+  }
+  .d__task.is-doing .d__todo,
+  .d__task.is-done .d__todo {
+    display: none;
+  }
+  .d__task.is-doing {
+    background: rgb(224 33 159 / 0.08);
+    border-color: rgb(224 33 159 / 0.4);
+  }
+  .d__task.is-done .d__check {
+    background: var(--pink-soft);
+    border-color: var(--pink-soft);
+    color: var(--night);
+    scale: 1.1;
+  }
+  .d__task.is-done .d__txt b {
+    text-decoration: line-through;
+    text-decoration-color: var(--pink-soft);
+  }
+  .d__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 8px;
+    color: rgb(253 248 244 / 0.7);
+  }
+  @media (min-width: 900px) {
+    .d__task {
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+    }
+    .d__st {
+      grid-column: auto;
+    }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // A: ciclo — a etapa ativa avança sozinha; clicar escolhe e pausa
+  document.querySelectorAll<HTMLElement>('[data-cycle]').forEach((root) => {
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>('.orbit__node'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-item]'));
+    const arc = root.querySelector<SVGElement>('.orbit__arc');
+    const DUR = 5000;
+    root.style.setProperty('--dur', `${DUR}ms`);
+    let cur = 0,
+      timer = 0,
+      auto = !reduce;
+    const show = (i: number) => {
+      cur = i;
+      nodes.forEach((n, j) => n.classList.toggle('is-on', j === i));
+      items.forEach((n, j) => n.classList.toggle('is-on', j === i));
+      arc?.style.setProperty('--arc', String(((i + 1) / nodes.length) * 100));
+      clearTimeout(timer);
+      if (auto) timer = window.setTimeout(() => show((cur + 1) % nodes.length), DUR);
+    };
+    root.querySelectorAll<HTMLElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => {
+        auto = false;
+        root.classList.add('is-paused');
+        show(Number(b.dataset.step));
+      }),
+    );
+    new IntersectionObserver(([en]) => {
+      if (en.isIntersecting && auto) show(cur);
+      else clearTimeout(timer);
+    }).observe(root);
+  });
+
+  // C: número + anel acompanham a etapa no centro da tela
+  document.querySelectorAll<HTMLElement>('[data-sticky-steps]').forEach((root) => {
+    const num = root.querySelector<HTMLElement>('[data-num]');
+    const name = root.querySelector<HTMLElement>('[data-name]');
+    const prog = root.querySelector<SVGElement>('[data-prog]');
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-step]'));
+    if (!num || !prog) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          const el = en.target as HTMLElement;
+          steps.forEach((s) => s.classList.toggle('is-current', s === el));
+          num.textContent = el.dataset.step ?? '';
+          if (name) name.textContent = el.dataset.title ?? '';
+          prog.style.setProperty('--p', String(((steps.indexOf(el) + 1) / steps.length) * 100));
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    steps.forEach((s) => io.observe(s));
+    steps[0]?.classList.add('is-current');
+  });
+
+  // D: quadro — as tarefas são concluídas em sequência quando o painel aparece
+  document.querySelectorAll<HTMLElement>('[data-board]').forEach((root) => {
+    const tasks = Array.from(root.querySelectorAll<HTMLElement>('[data-task]'));
+    const pct = root.querySelector<HTMLElement>('[data-pct]');
+    const track = root.querySelector<HTMLElement>('[data-track]');
+    const set = (done: number) => {
+      tasks.forEach((t, i) => {
+        t.classList.toggle('is-done', i < done);
+        t.classList.toggle('is-doing', i === done);
+      });
+      const p = Math.round((done / tasks.length) * 100);
+      if (pct) pct.textContent = String(p);
+      if (track) track.style.width = `${p}%`;
+    };
+    if (reduce) return set(tasks.length);
+    set(0);
+    new IntersectionObserver(([en], io) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      let d = 0;
+      const tick = () => {
+        d++;
+        set(d);
+        if (d < tasks.length) setTimeout(tick, 1100);
+      };
+      setTimeout(tick, 900);
+    }, { threshold: 0.35 }).observe(root);
+  });
+</script>

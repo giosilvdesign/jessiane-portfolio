@@ -1,0 +1,51 @@
+---
+/**
+ * Logo: "Jessiane" em lettering com "BARROS" (fonte do site) logo abaixo,
+ * alinhado ao corpo das minúsculas. O tamanho vem do font-size de quem envolve.
+ */
+import NameMark from './NameMark.astro';
+
+interface Props {
+  class?: string;
+  tagline?: string;
+}
+const { class: cls, tagline } = Astro.props;
+---
+
+<span class:list={['logo', cls]}>
+  <NameMark />
+  <span class="logo__last">Barros</span>
+  {tagline && <span class="logo__tag">{tagline}</span>}
+</span>
+
+<style>
+  .logo {
+    display: inline-grid;
+    justify-items: center;
+    line-height: 1;
+  }
+  .logo :global(.namemark) {
+    vertical-align: 0;
+  }
+  .logo__last {
+    margin-top: -0.1em;
+    padding-left: 0.62em; /* compensa a inclinação e o laço do J */
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 600;
+    font-size: max(0.22em, 8px);
+    letter-spacing: 0.62em;
+    margin-right: -0.62em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .logo__tag {
+    justify-self: start;
+    margin-top: 0.4em;
+    font-family: var(--font-mono);
+    font-size: 0.13em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+</style>

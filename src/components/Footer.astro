@@ -1,0 +1,88 @@
+---
+import Logo from './Logo.astro';
+import Icon from './ui/Icon.astro';
+import { nav, profile } from '../data/site';
+---
+
+<footer class="ftr t-roxo">
+  <div class="container ftr__inner">
+    <a href="/" class="ftr__brand" aria-label={`${profile.name}, início`}>
+      <Logo tagline={profile.role} />
+    </a>
+    <div class="ftr__cols">
+      <nav aria-label="Rodapé">
+        <span class="mono">Navegar</span>
+        <ul role="list">
+          {nav.map((n) => (
+            <li><a href={n.href} class="ulink">{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div>
+        <span class="mono">Conectar</span>
+        <ul role="list">
+          <li><a href={profile.linkedin} class="ftr__soc" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" size={18} />LinkedIn</a></li>
+          <li><a href={`mailto:${profile.email}`} class="ftr__soc"><Icon name="mail" size={18} />E-mail</a></li>
+          <li><a href={profile.whatsapp} class="ftr__soc" target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={18} />WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="container ftr__bar">
+    <span class="mono">© {new Date().getFullYear()} {profile.name}</span>
+    <a href="#conteudo" class="mono ulink">Voltar ao topo ↑</a>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    padding-top: 72px;
+  }
+  .ftr__inner {
+    display: grid;
+    gap: 48px;
+    padding-bottom: 56px;
+  }
+  .ftr__brand {
+    font-size: clamp(4rem, 2rem + 6vw, 7.5rem);
+    color: var(--pink-soft);
+  }
+  .ftr__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 64px;
+  }
+  .ftr__cols .mono {
+    display: block;
+    margin-bottom: 14px;
+    color: var(--text-faint);
+  }
+  .ftr__cols ul {
+    display: grid;
+    gap: 10px;
+    font-weight: 500;
+  }
+  .ftr__soc {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.3s;
+  }
+  .ftr__soc:hover {
+    color: var(--pink-soft);
+  }
+  .ftr__bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 22px;
+    border-top: 1px solid var(--line);
+    color: var(--text-soft);
+  }
+  @media (min-width: 900px) {
+    .ftr__inner {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+  }
+</style>

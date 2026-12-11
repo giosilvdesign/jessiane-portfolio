@@ -1,0 +1,927 @@
+---
+/**
+ * Projetos — fundo branco. Versões:
+ * A Acordeão de colunas (o case aberto mostra ilustração, entregas e números)
+ * B Resultados: abas de cases + painel escuro com números que contam
+ * C Grade de cards com ilustração animada
+ * D Galeria horizontal arrastável
+ */
+import Btn from '../ui/Btn.astro';
+import Icon from '../ui/Icon.astro';
+import CaseArt from '../CaseArt.astro';
+import { cases } from '../../data/cases';
+
+interface Props {
+  v?: 'A' | 'B' | 'C' | 'D';
+  anchor?: boolean;
+}
+const { v = 'A', anchor = true } = Astro.props;
+const total = String(cases.length).padStart(2, '0');
+const tones = ['night', 'white', 'pink', 'violet', 'lilac'];
+const metric = (c: (typeof cases)[number]) =>
+  c.results?.[0].metrics[0] ?? (c.cover.kind === 'stat' ? { value: c.cover.value, label: c.cover.label } : null);
+const shortTitle: Record<string, string> = {
+  "honda-cg-50-anos": "Honda CG 50",
+  "reaproveitamento-motions-3d": "Motions 3D",
+  "bucha-de-balanca-trilha": "Bucha Trilha",
+  "desenvolvimento-de-embalagens": "Embalagens",
+  "consultor-nota-10": "Nota 10",
+};
+const toNum = (s: string) => Number(s.replace(/\./g, '')) || 0;
+---
+
+<section class:list={['sec t-branco proj', `proj--${v.toLowerCase()}`]} id={anchor ? 'projetos' : undefined} data-light>
+  <div class="container">
+    <div class="head">
+      <div class="head__l">
+        <span class="tag">(03) Projetos</span>
+        <h2 class="title">
+          <span class="mask"><span>Cinco projetos.</span></span>
+          <span class="mask" style="--d:1">
+            <span>
+              <span class="hl" data-hl>Uma</span> forma de pensar.
+            </span>
+          </span>
+        </h2>
+      </div>
+      <div class="head__r reveal" style="--d:2">
+        <p>Do roteiro à mídia, da embalagem ao evento: cada projeto começa no objetivo do negócio.</p>
+        <Btn href={`/cases/${cases[0].slug}/`} variant="ghost" size="sm">Abrir o primeiro case</Btn>
+      </div>
+    </div>
+
+    {
+      v === 'A' && (
+        <div class="a" data-accordion>
+          {cases.map((c, i) => {
+            const m = metric(c);
+            return (
+              <article class:list={['a__col', `tone-${tones[i]}`, i === 0 && 'is-open']} data-col>
+                <button type="button" class="a__head" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`acc-${c.slug}`}>
+                  <span class="a__no mono">{c.number}</span>
+                  <span class="a__vt">{shortTitle[c.slug] ?? c.title}</span>
+                  <span class="a__pm">
+                    <Icon name="plus" size={18} />
+                  </span>
+                </button>
+                <div class="a__body" id={`acc-${c.slug}`}>
+                  <div class="a__art">
+                    <CaseArt item={c} />
+                  </div>
+                  <div class="a__info">
+                    <span class="mono">
+                      Case {c.number}/{total}
+                    </span>
+                    <h3>{c.title}</h3>
+                    <p>{c.discipline}</p>
+                    <span class="mono a__inc">O que envolveu</span>
+                    <ul role="list">
+                      {c.tags.map((t) => (
+                        <li>
+                          <Icon name="check" size={14} />
+                          {t}
+                        </li>
+                      ))}
+                    </ul>
+                    <div class="a__foot">
+                      {m && (
+                        <span class="a__metric">
+                          <i />
+                          <b>{m.value}</b> {m.label}
+                        </span>
+                      )}
+                      <Btn href={`/cases/${c.slug}/`} size="sm">
+                        Ver case
+                      </Btn>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )
+    }
+    {
+      v === 'A' && (
+        <div class="a__progress">
+          <span class="a__lines">
+            {cases.map((_, i) => (
+              <i class:list={[i === 0 && 'on']} />
+            ))}
+          </span>
+          <span class="mono a__count">
+            <b data-acc-n>01</b> / {total}
+          </span>
+          <span class="mono a__hint">
+            <i /> Clique em uma coluna para abrir
+          </span>
+        </div>
+      )
+    }
+
+    {
+      v === 'B' && (
+        <div class="b" data-results>
+          <div class="b__chips" role="tablist" aria-label="Cases">
+            {cases.map((c, i) => {
+              const m = metric(c);
+              return (
+                <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-i={i}>
+                  <span class:list={["b__thumb", `tone-${tones[i]}`]}>{c.number}</span>
+                  <span>
+                    <b>{c.title}</b>
+                    <span class="mono">{m ? `${m.value} ${m.label}` : c.tags[0]}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {cases.map((c, i) => (
+            <div class="panel panel--night b__panel" role="tabpanel" hidden={i !== 0} data-panel={i}>
+              <div class="b__art">
+                <CaseArt item={c} />
+              </div>
+              <div class="b__info">
+                <span class="tag">
+                  {c.number} · {c.tags[0]}
+                </span>
+                <h3>{c.title}</h3>
+                <p>{c.discipline}</p>
+                {c.results ? (
+                  <dl class="b__metrics">
+                    {c.results[0].metrics.slice(0, 4).map((m) => (
+                      <div>
+                        <dd class="num" data-count={toNum(m.value)}>
+                          {m.value}
+                        </dd>
+                        <dt>{m.label}</dt>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <ul role="list" class="b__words">
+                    {(c.cover.kind === 'words' ? c.cover.words : c.tags).map((w) => (
+                      <li>
+                        <Icon name="check" size={14} />
+                        {w}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Btn href={`/cases/${c.slug}/`}>Ler o case completo</Btn>
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      v === 'C' && (
+        <ul role="list" class="c">
+          {cases.map((c, i) => {
+            const m = metric(c);
+            return (
+              <li class:list={['reveal', i === 0 && 'c__wide']} style={`--d:${i % 3}`}>
+                <a href={`/cases/${c.slug}/`} class="c__card" data-cursor-text="Ver case">
+                  <div class="c__art">
+                    <CaseArt item={c} />
+                  </div>
+                  <div class="c__meta">
+                    <div>
+                      <span class="mono">{c.tags.slice(0, 2).join(' · ')}</span>
+                      <h3>{c.title}</h3>
+                    </div>
+                    <span class="c__go">
+                      <Icon name="arrow-up-right" size={18} />
+                    </span>
+                  </div>
+                  {m && (
+                    <span class="ncard c__chip">
+                      <span class="ncard__ic">
+                        <Icon name="trend" />
+                      </span>
+                      <b>{m.value}</b> {m.label}
+                    </span>
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
+
+    {
+      v === 'D' && (
+        <div class="d">
+          <div class="d__bar">
+            <span class="mono">
+              <i /> Arraste ou role para o lado
+            </span>
+            <span class="d__nav">
+              <button type="button" data-d-prev aria-label="Anterior">
+                <Icon name="arrow-right" size={18} />
+              </button>
+              <button type="button" data-d-next aria-label="Próximo">
+                <Icon name="arrow-right" size={18} />
+              </button>
+            </span>
+          </div>
+          <ul role="list" class="d__track" data-d-track tabindex="0" aria-label="Cases">
+            {cases.map((c) => (
+              <li>
+                <a href={`/cases/${c.slug}/`} class="d__card" data-cursor-text="Ver case" draggable="false">
+                  <div class="d__art">
+                    <CaseArt item={c} />
+                  </div>
+                  <span class="mono">
+                    {c.number} · {c.tags[0]}
+                  </span>
+                  <h3>{c.title}</h3>
+                  <p>{c.discipline}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  /* ---------- A: acordeão de colunas ---------- */
+  .a {
+    display: grid;
+    gap: 8px;
+  }
+  .a__col {
+    --c-bg: var(--night);
+    --c-ink: var(--cream);
+    --c-pm: var(--pink-soft);
+    --c-pm-ink: var(--night);
+    border-radius: 28px;
+    background: var(--c-bg);
+    color: var(--c-ink);
+    overflow: hidden;
+    transition: flex 0.9s var(--ease-out);
+  }
+  .tone-white {
+    --c-bg: #fff;
+    --c-ink: var(--night);
+    --c-pm: var(--night);
+    --c-pm-ink: #fff;
+  }
+  .tone-pink {
+    --c-bg: var(--pink-soft);
+    --c-ink: var(--night);
+    --c-pm: var(--night);
+    --c-pm-ink: var(--pink-soft);
+  }
+  .tone-violet {
+    --c-bg: var(--violet-700);
+  }
+  .tone-lilac {
+    --c-bg: var(--lilac);
+    --c-ink: var(--night);
+    --c-pm: var(--night);
+    --c-pm-ink: #fff;
+  }
+  .a__head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 16px 18px;
+    text-align: left;
+  }
+  .a__no {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font-size: 0.66rem;
+    opacity: 0.8;
+  }
+  .a__vt {
+    flex: 1;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.3rem;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .a__pm {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--c-pm);
+    color: var(--c-pm-ink);
+    transition: rotate 0.5s var(--ease-out);
+  }
+  .is-open .a__pm {
+    rotate: 45deg;
+  }
+  .a__body {
+    display: none;
+    gap: 16px;
+    padding: 0 12px 12px;
+  }
+  .is-open .a__body {
+    display: grid;
+    animation: open-in 0.8s var(--ease-out);
+  }
+  @keyframes open-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  .a__art {
+    height: clamp(260px, 30vw, 380px);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .a__info {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: 8px 8px 4px;
+  }
+  .a__info .mono {
+    font-size: 0.64rem;
+    opacity: 0.6;
+  }
+  .a__info h3 {
+    font-size: clamp(1.8rem, 1rem + 2vw, 2.8rem);
+  }
+  .a__info > p {
+    max-width: 36ch;
+    opacity: 0.75;
+  }
+  .a__inc {
+    margin-top: 6px;
+  }
+  .a__info ul {
+    display: grid;
+    gap: 8px;
+  }
+  .a__info li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.92rem;
+  }
+  .a__info li :global(svg) {
+    padding: 3px;
+    border-radius: 50%;
+    background: var(--c-pm);
+    color: var(--c-pm-ink);
+    width: 20px;
+    height: 20px;
+  }
+  .a__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .a__metric {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--night);
+    color: var(--cream);
+    font-size: 0.8rem;
+  }
+  .a__metric b {
+    color: var(--pink-soft);
+  }
+  .a__metric i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--hot);
+  }
+  .a__progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .a__lines {
+    display: flex;
+    gap: 6px;
+  }
+  .a__lines i {
+    width: 26px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--line);
+    transition:
+      width 0.5s var(--ease-out),
+      background-color 0.4s;
+  }
+  .a__lines i.on {
+    width: 54px;
+    background: var(--night);
+  }
+  .a__count {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--night);
+  }
+  .a__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    color: var(--text-soft);
+  }
+  .a__hint i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--hot);
+  }
+  @media (min-width: 1000px) {
+    .a {
+      display: flex;
+      height: 560px;
+    }
+    .a__col {
+      position: relative;
+      flex: 0 0 92px;
+      display: flex;
+      flex-direction: column;
+    }
+    .a__col.is-open {
+      flex: 1 1 auto;
+    }
+    .a__head {
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      padding: 18px 0;
+    }
+    .a__vt {
+      flex: 0;
+      writing-mode: vertical-rl;
+      rotate: 180deg;
+      white-space: nowrap;
+      font-size: 1.7rem;
+      margin-top: auto;
+      margin-bottom: 18px;
+    }
+    .is-open .a__head {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 92px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .is-open .a__vt {
+      opacity: 0;
+    }
+    .is-open .a__pm {
+      pointer-events: auto;
+    }
+    .is-open .a__body {
+      position: absolute;
+      inset: 0;
+      grid-template-columns: 1.05fr 1fr;
+      padding: 16px 16px 16px 92px;
+      align-items: stretch;
+    }
+    .a__art {
+      height: auto;
+    }
+    .a__info {
+      align-content: center;
+      padding: 12px 20px;
+    }
+  }
+
+  /* ---------- B: resultados ---------- */
+  .b {
+    display: grid;
+    gap: 14px;
+  }
+  .b__chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .b__chips button {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 210px;
+    padding: 6px 16px 6px 6px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--line);
+    text-align: left;
+    transition:
+      background-color 0.4s,
+      color 0.4s;
+  }
+  .b__chips button > span:last-child {
+    display: grid;
+    line-height: 1.2;
+  }
+  .b__chips b {
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .b__chips .mono {
+    font-size: 0.6rem;
+    color: var(--text-faint);
+    text-transform: none;
+  }
+  .b__thumb {
+    --c-bg: var(--night);
+    --c-ink: var(--cream);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--c-bg);
+    color: var(--c-ink);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    border: 1px solid var(--line);
+  }
+  .b__chips button[aria-selected='true'] {
+    background: var(--night);
+    color: var(--cream);
+  }
+  .b__chips button[aria-selected='true'] .mono {
+    color: var(--pink-soft);
+  }
+  .b__panel {
+    display: grid;
+    gap: 0;
+  }
+  .b__panel:not([hidden]) {
+    animation: open-in 0.7s var(--ease-out);
+  }
+  .b__art {
+    min-height: 320px;
+  }
+  .b__info {
+    display: grid;
+    gap: 18px;
+    align-content: center;
+    justify-items: start;
+    padding: clamp(24px, 4vw, 48px);
+  }
+  .b__info .tag {
+    background: rgb(253 248 244 / 0.06);
+    color: rgb(253 248 244 / 0.7);
+    border-color: rgb(253 248 244 / 0.14);
+  }
+  .b__info h3 {
+    font-size: clamp(2rem, 1rem + 2.4vw, 3.4rem);
+  }
+  .b__info > p {
+    color: rgb(253 248 244 / 0.7);
+  }
+  .b__metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 28px;
+    width: 100%;
+    padding-block: 18px;
+    border-block: 1px solid rgb(253 248 244 / 0.12);
+  }
+  .b__metrics div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 4px;
+  }
+  .b__metrics dd {
+    font-size: clamp(1.8rem, 1rem + 1.8vw, 2.8rem);
+    color: var(--pink-soft);
+  }
+  .b__metrics dt {
+    font-size: 0.82rem;
+    color: rgb(253 248 244 / 0.6);
+  }
+  .b__words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .b__words li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--night);
+    font-weight: 500;
+  }
+  @media (min-width: 900px) {
+    .b__panel {
+      grid-template-columns: 1fr 1fr;
+      min-height: 520px;
+    }
+  }
+
+  /* ---------- C: grade de cards ---------- */
+  .c {
+    display: grid;
+    gap: 16px;
+  }
+  .c__card {
+    position: relative;
+    display: grid;
+    gap: 0;
+    overflow: hidden;
+    border-radius: 28px;
+    background: #fff;
+    transition:
+      transform 0.6s var(--ease-out),
+      box-shadow 0.6s var(--ease-out);
+  }
+  .c__card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 60px -30px rgb(69 2 114 / 0.4);
+  }
+  .c__art {
+    height: 280px;
+  }
+  .c__wide .c__art {
+    height: 360px;
+  }
+  .c__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    padding: 18px 20px 22px;
+  }
+  .c__meta .mono {
+    font-size: 0.62rem;
+    color: var(--text-faint);
+  }
+  .c__meta h3 {
+    margin-top: 6px;
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+  .c__go {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--night);
+    color: var(--pink-soft);
+    transition:
+      transform 0.5s var(--ease-out),
+      background-color 0.4s;
+  }
+  .c__card:hover .c__go {
+    transform: rotate(45deg);
+    background: var(--hot);
+    color: #fff;
+  }
+  .c__card :global(.c__chip) {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    z-index: 6;
+    opacity: 0;
+    translate: 0 -8px;
+    transition:
+      opacity 0.4s,
+      translate 0.5s var(--ease-out);
+  }
+  .c__card:hover :global(.c__chip) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @media (min-width: 800px) {
+    .c {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .c__wide {
+      grid-column: 1 / -1;
+    }
+  }
+  .c > li.c__wide {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 1100px) {
+    .c__wide .c__art {
+      height: 420px;
+    }
+  }
+
+  /* ---------- D: galeria ---------- */
+  .d__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .d__bar .mono {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-soft);
+  }
+  .d__bar .mono i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--hot);
+  }
+  .d__nav {
+    display: flex;
+    gap: 8px;
+  }
+  .d__nav button {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .d__nav button:first-child :global(svg) {
+    rotate: 180deg;
+  }
+  .d__nav button:hover {
+    background: var(--night);
+    color: var(--pink-soft);
+  }
+  .d__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80vw, 380px);
+    gap: 16px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0 var(--gutter) 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    cursor: grab;
+  }
+  .d__track.is-drag {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  .d__track li {
+    scroll-snap-align: start;
+  }
+  .d__card {
+    display: grid;
+    gap: 8px;
+    padding: 10px 10px 20px;
+    border-radius: 28px;
+    background: #fff;
+  }
+  .d__art {
+    height: 340px;
+    margin-bottom: 8px;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .d__card .mono,
+  .d__card h3,
+  .d__card p {
+    padding-inline: 8px;
+  }
+  .d__card .mono {
+    font-size: 0.62rem;
+    color: var(--text-faint);
+  }
+  .d__card h3 {
+    font-size: 1.45rem;
+    letter-spacing: -0.03em;
+  }
+  .d__card p {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+  }
+  @media (min-width: 1280px) {
+    .d__track {
+      margin-inline: calc((100vw - var(--container)) / -2);
+      padding-inline: calc((100vw - var(--container)) / 2);
+      scroll-padding-inline: calc((100vw - var(--container)) / 2);
+    }
+  }
+</style>
+
+<script>
+  // A: acordeão de colunas
+  document.querySelectorAll<HTMLElement>('[data-accordion]').forEach((root) => {
+    const cols = Array.from(root.querySelectorAll<HTMLElement>('[data-col]'));
+    const prog = root.nextElementSibling;
+    const lines = prog ? Array.from(prog.querySelectorAll('.a__lines i')) : [];
+    const n = prog?.querySelector<HTMLElement>('[data-acc-n]');
+    const open = (i: number) => {
+      cols.forEach((c, j) => {
+        c.classList.toggle('is-open', i === j);
+        c.querySelector('.a__head')?.setAttribute('aria-expanded', String(i === j));
+      });
+      lines.forEach((l, j) => l.classList.toggle('on', i === j));
+      if (n) n.textContent = String(i + 1).padStart(2, '0');
+    };
+    cols.forEach((c, i) => {
+      c.querySelector('.a__head')?.addEventListener('click', () => open(i));
+      c.addEventListener('click', (e) => {
+        if (!c.classList.contains('is-open') && !(e.target as Element).closest('a')) open(i);
+      });
+    });
+  });
+
+  // B: abas de resultados
+  document.querySelectorAll<HTMLElement>('[data-results]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    const fmt = new Intl.NumberFormat('pt-BR');
+    tabs.forEach((t, i) =>
+      t.addEventListener('click', () => {
+        tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+        panels.forEach((p, j) => (p.hidden = i !== j));
+        // reconta os números do painel aberto
+        panels[i].querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+          const end = Number(el.dataset.count);
+          const t0 = performance.now();
+          const step = (now: number) => {
+            const p = Math.min(1, (now - t0) / 1200);
+            el.textContent = fmt.format(Math.round(end * (1 - Math.pow(1 - p, 4))));
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      }),
+    );
+  });
+
+  // D: galeria arrastável com setas
+  document.querySelectorAll<HTMLElement>('[data-d-track]').forEach((track) => {
+    const bar = track.previousElementSibling;
+    const by = () => (track.querySelector('li')?.getBoundingClientRect().width ?? 300) + 16;
+    bar?.querySelector('[data-d-prev]')?.addEventListener('click', () => track.scrollBy({ left: -by(), behavior: 'smooth' }));
+    bar?.querySelector('[data-d-next]')?.addEventListener('click', () => track.scrollBy({ left: by(), behavior: 'smooth' }));
+    let down = false,
+      x0 = 0,
+      s0 = 0,
+      moved = false;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      down = true;
+      moved = false;
+      x0 = e.clientX;
+      s0 = track.scrollLeft;
+    });
+    addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - x0;
+      if (Math.abs(dx) > 4) {
+        moved = true;
+        track.classList.add('is-drag');
+      }
+      track.scrollLeft = s0 - dx;
+    });
+    addEventListener('pointerup', () => {
+      down = false;
+      track.classList.remove('is-drag');
+    });
+    track.addEventListener('click', (e) => {
+      if (moved) e.preventDefault();
+    });
+  });
+</script>

@@ -1,0 +1,91 @@
+---
+/**
+ * Lettering autoral "Jessiane": script retrô com pena chata (inspirado no
+ * estilo dos scripts dos anos 70, desenhado do zero para este projeto).
+ *
+ * O traço é um esqueleto único; o contraste grosso/fino vem de repetir o
+ * esqueleto deslocado ao longo do ângulo da pena (como uma pena de ponta
+ * chata), então as descidas diagonais ficam pesadas e as ligações, finas.
+ * Herda a cor (currentColor) e o tamanho (altura = 1.15em) de quem o envolve.
+ */
+interface Props {
+  /** Peso do traço: "regular" para logo/assinaturas, "light" para tamanhos grandes */
+  weight?: "regular" | "light";
+}
+const { weight = "regular" } = Astro.props;
+
+const id = `nm-${Math.random().toString(36).slice(2, 8)}`;
+
+// Esqueleto (desenhado na vertical; a inclinação é aplicada pela matriz)
+const skeleton = [
+  // J: barra superior com entrada em gancho
+  'M32 98 C40 66 86 50 150 51 C176 52 192 48 204 40',
+  // J: haste, laço do descendente e ligação para o "e"
+  'M146 52 C140 120 130 196 118 252 C110 290 80 302 64 286 C48 268 76 238 124 228 C152 222 174 210 190 196',
+  // e
+  'C204 180 226 162 226 152 C226 141 210 139 200 152 C187 169 188 216 216 220 C232 222 246 212 256 199',
+  // s
+  'C263 181 270 162 276 150 C287 172 303 196 297 212 C291 226 266 226 262 214 C271 222 300 214 318 196',
+  // s
+  'C325 178 333 162 339 150 C350 172 366 196 360 212 C354 226 329 226 325 214 C334 222 363 214 382 196',
+  // i
+  'C389 182 395 166 399 150 C395 176 389 204 392 216 C396 225 411 220 426 200',
+  // a
+  'C436 180 452 156 470 152 C452 147 434 162 428 186 C422 212 437 226 452 210 C462 199 469 175 473 152 C469 180 462 210 470 218 C477 225 491 214 502 199',
+  // n
+  'C508 184 513 166 515 150 C513 176 507 204 504 221 C514 188 534 150 553 151 C568 152 564 182 560 202 C556 220 568 226 582 212',
+  // e final: onda curta que sobe e termina em corte de pincel
+  'C598 195 618 166 618 153 C618 141 601 139 592 153 C578 171 578 215 606 219 C632 222 650 204 668 192 C684 181 700 178 716 184',
+]
+  .join(' ')
+  // minúsculas mais largas, como nos scripts retrô
+  .replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => {
+    const n = +x;
+    return `${n > 190 ? +(190 + (n - 190) * 1.24).toFixed(1) : n} ${y}`;
+  });
+
+const dot = 'M384 119 L392 111'.replace(/(\d+) (\d+)/g, (_, x, y) => `${+(190 + (+x - 190) * 1.24).toFixed(1)} ${y}`);
+
+// Pena chata: cópias do esqueleto deslocadas ao longo do bico.
+// As cópias externas começam depois e terminam antes, então as pontas afinam.
+const NIB = weight === "light" ? { x: 13, y: -8 } : { x: 20, y: -12 };
+const STEPS = 22;
+const offsets = Array.from({ length: STEPS + 1 }, (_, k) => {
+  const t = k / STEPS - 0.5;
+  const edge = Math.abs(t) * 2; // 0 no centro, 1 nas bordas
+  const cut = +(0.005 * edge ** 2).toFixed(4);
+  return {
+    x: +(NIB.x * t).toFixed(2),
+    y: +(NIB.y * t).toFixed(2),
+    dash: `0 ${cut} ${+(1 - 2 * cut).toFixed(4)} 1`,
+  };
+});
+---
+
+<svg class="namemark" viewBox="24 26 880 288" role="img" aria-label="Jessiane">
+  <defs>
+    <path id={`${id}-s`} d={skeleton} pathLength="1" />
+    <path id={`${id}-d`} d={dot} />
+  </defs>
+  <g transform="matrix(1 0 -0.3 1 74 0)" fill="none" stroke="currentColor" stroke-width={weight === "light" ? 5.5 : 7.5} stroke-linecap="round" stroke-linejoin="round">
+    {
+      offsets.map((o) => (
+        <>
+          <use href={`#${id}-s`} x={o.x} y={o.y} stroke-dasharray={o.dash} />
+          <use href={`#${id}-d`} x={o.x} y={o.y} />
+        </>
+      ))
+    }
+  </g>
+</svg>
+
+<style>
+  .namemark {
+    display: inline-block;
+    height: 1.15em;
+    width: auto;
+    aspect-ratio: 880 / 288;
+    overflow: visible;
+    vertical-align: -0.28em;
+  }
+</style>

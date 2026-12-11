@@ -1,0 +1,1168 @@
+---
+/**
+ * Hero — fundo escuro. Versões:
+ * A Público certo: multidão interativa + anel + contador ao vivo
+ * B Instagram: post com a foto, destaques e notificações
+ * C Painel: dashboard de campanha animado
+ * D Stories: celular com story, barra de progresso e figurinhas
+ */
+import { Image } from 'astro:assets';
+import portrait from '../../assets/jessiane.jpg';
+import Btn from '../ui/Btn.astro';
+import Icon from '../ui/Icon.astro';
+import Logo from '../Logo.astro';
+import { profile } from '../../data/site';
+
+interface Props {
+  v?: 'A' | 'B' | 'C' | 'D';
+}
+const { v = 'A' } = Astro.props;
+
+const lead =
+  'Marketing estratégico e mídia paga: conecto posicionamento, comunicação e campanhas para transformar oportunidades em resultado.';
+const pillars = ['Estratégia', 'Mídia paga', 'Conteúdo', 'CRM'];
+const highlights = [
+  { label: 'Sobre', href: '#sobre', icon: 'user' },
+  { label: 'Método', href: '#metodo', icon: 'route' },
+  { label: 'Cases', href: '#projetos', icon: 'grid' },
+  { label: 'Skills', href: '#competencias', icon: 'sparkle' },
+  { label: 'Contato', href: '#contato', icon: 'chat' },
+] as const;
+---
+
+<section class:list={['hero t-roxo', `hero--${v.toLowerCase()}`]}>
+  {
+    v === 'A' && (
+      <div class="a">
+        <canvas class="a__crowd" data-crowd data-density="0.00022" data-hot="0.035" aria-hidden="true" />
+        <div class="a__ring" aria-hidden="true" />
+        <div class="a__inner container">
+          <span class="tag tag--live pop">Disponível para novos projetos</span>
+          <h1 class="a__title">
+            <span class="mask">
+              <span>Sua marca vista</span>
+            </span>
+            <span class="mask" style="--d:1">
+              <span>
+                pelo <span class="hl" data-hl>público</span> <span class="hl" data-hl style="--d:1">certo.</span>
+              </span>
+            </span>
+          </h1>
+          <p class="a__lead reveal" style="--d:3">{lead}</p>
+          <div class="a__cta reveal" style="--d:4">
+            <Btn href="#contato" icon="chat">Vamos conversar</Btn>
+            <Btn href="#projetos" variant="ghost">Ver projetos</Btn>
+          </div>
+        </div>
+
+        <span class="ncard a__n1 pop float" style="--d:5;--fd:1">
+          <span class="ncard__ic"><Icon name="play" /></span>68.413 <b>ThruPlays</b>
+        </span>
+        <span class="ncard a__n2 pop float" style="--d:6;--fd:2">
+          <span class="ncard__ic ncard__dot"><Icon name="users" /></span>+1.461 <b>seguidores</b>
+        </span>
+        <span class="ncard ncard--hl a__n3 pop float" style="--d:7;--fd:3">
+          <span class="ncard__ic"><Icon name="eye" /></span>177.192 <b>impressões</b>
+        </span>
+
+        <div class="a__foot container">
+          <div class="a__count">
+            <span class="mono">
+              <i /> Pessoas alcançadas em uma campanha
+            </span>
+            <span class="num" data-count="566261">
+              566.261
+            </span>
+          </div>
+          <ul role="list" class="a__pillars">
+            {pillars.map((p, i) => (
+              <li class="pop" style={`--d:${i + 6}`}>
+                <b>0{i + 1}</b> {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    v === 'B' && (
+      <div class="b container">
+        <div class="b__text">
+          <span class="tag tag--live pop">@jessiane.barros</span>
+          <h1 class="b__title">
+            <span class="mask">
+              <span>Estratégia que</span>
+            </span>
+            <span class="mask" style="--d:1">
+              <span>
+                <span class="hl" data-hl>aparece</span> no feed
+              </span>
+            </span>
+            <span class="mask" style="--d:2">
+              <span>
+                e <span class="hl" data-hl style="--d:1">converte.</span>
+              </span>
+            </span>
+          </h1>
+          <p class="b__lead reveal" style="--d:3">{lead}</p>
+          <div class="b__cta reveal" style="--d:4">
+            <Btn href="#contato" icon="chat">Vamos conversar</Btn>
+            <Btn href="#projetos" variant="ghost">Ver projetos</Btn>
+          </div>
+          <ul role="list" class="b__hl" aria-label="Destaques">
+            {highlights.map((h, i) => (
+              <li class="pop" style={`--d:${i + 5}`}>
+                <a href={h.href}>
+                  <span class="b__hl-ring">
+                    <span>
+                      <Icon name={h.icon} />
+                    </span>
+                  </span>
+                  {h.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="b__stage">
+          <article class="ig reveal" style="--d:2" aria-label="Post do Instagram">
+            <header class="ig__head">
+              <span class="ig__av">
+                <Image src={portrait} alt="" width={80} height={80} />
+              </span>
+              <span class="ig__who">
+                <b>jessiane.barros</b>
+                <span>Marketing estratégico · mídia paga</span>
+              </span>
+              <Icon name="more" />
+            </header>
+            <div class="ig__photo" data-ig-like>
+              <Image src={portrait} alt={`${profile.name}, retrato`} width={400} height={400} loading="eager" />
+              <span class="ig__burst" aria-hidden="true">
+                <Icon name="heart" size={96} />
+              </span>
+              <span class="ig__tagme mono">Toque duas vezes</span>
+            </div>
+            <div class="ig__bar">
+              <span class="ig__heart">
+                <Icon name="heart" />
+              </span>
+              <Icon name="comment" />
+              <Icon name="send" />
+              <span class="ig__sp" />
+              <Icon name="bookmark" />
+            </div>
+            <p class="ig__likes">
+              Curtido por <b>sua marca</b> e <b>o público certo</b>
+            </p>
+            <p class="ig__cap">
+              <b>jessiane.barros</b> Bons resultados começam antes da campanha ir ao ar.{' '}
+              <span>#marketingestrategico #midiapaga #posicionamento</span>
+            </p>
+          </article>
+          <span class="ncard b__n1 pop float" style="--d:6;--fd:1">
+            <span class="ncard__ic ncard__dot">
+              <Icon name="heart" />
+            </span>
+            <b>sua marca</b> curtiu seu post
+          </span>
+          <span class="ncard ncard--dark b__n2 pop float" style="--d:7;--fd:2">
+            <span class="ncard__ic">
+              <Icon name="megaphone" />
+            </span>
+            Campanha <b>Meta Ads</b> ativa
+          </span>
+          <span class="ncard ncard--hl b__n3 pop float" style="--d:8;--fd:3">
+            <span class="ncard__ic">
+              <Icon name="users" />
+            </span>
+            +907 <b>seguidores</b>
+          </span>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    v === 'C' && (
+      <div class="c container">
+        <div class="c__text">
+          <span class="tag tag--live pop">Painel de resultados · ao vivo</span>
+          <h1 class="c__title">
+            <span class="mask">
+              <span>
+                <span class="hl" data-hl>Estratégia</span> antes,
+              </span>
+            </span>
+            <span class="mask" style="--d:1">
+              <span>
+                <span class="hl" data-hl style="--d:1">resultado</span> depois.
+              </span>
+            </span>
+          </h1>
+          <p class="c__lead reveal" style="--d:3">{lead}</p>
+          <div class="c__cta reveal" style="--d:4">
+            <Btn href="#contato" icon="chat">Vamos conversar</Btn>
+            <Btn href="#projetos" variant="ghost">Ver projetos</Btn>
+          </div>
+        </div>
+
+        <div class="dash reveal" style="--d:2">
+          <div class="dash__top">
+            <span class="dash__brand">
+              <Logo />
+            </span>
+            <span class="mono dash__live">
+              <i /> Campanha ativa
+            </span>
+          </div>
+          <div class="dash__grid">
+            <div class="dash__card dash__card--big">
+              <span class="mono">Alcance · Honda CG 50 anos</span>
+              <span class="num dash__big" data-count="566261">
+                566.261
+              </span>
+              <div class="dash__bars" aria-hidden="true">
+                {[34, 48, 41, 62, 55, 74, 68, 88, 100].map((hh, i) => (
+                  <span style={`--h:${hh}%;--i:${i}`} />
+                ))}
+              </div>
+            </div>
+            <div class="dash__card">
+              <span class="mono">ThruPlays</span>
+              <svg class="dash__gauge" viewBox="0 0 120 70" aria-hidden="true">
+                <path d="M10 62a50 50 0 0 1 100 0" class="dash__g-bg" />
+                <path d="M10 62a50 50 0 0 1 100 0" class="dash__g-fg" pathLength="100" />
+              </svg>
+              <span class="num dash__mid" data-count="68413">
+                68.413
+              </span>
+            </div>
+            <div class="dash__card">
+              <span class="mono">Seguidores gerados</span>
+              <span class="num dash__mid" data-count="1461">
+                1.461
+              </span>
+              <svg class="dash__spark" viewBox="0 0 120 40" aria-hidden="true">
+                <path d="M2 36 18 30 32 32 48 22 62 25 78 14 94 16 118 4" pathLength="100" />
+              </svg>
+            </div>
+            <ul role="list" class="dash__card dash__leads">
+              <li>
+                <span class="mono">CRM · novos leads</span>
+              </li>
+              {[
+                ['Lead qualificado', 'Perfil aderente', 'hot'],
+                ['Visita ao perfil', 'Via Meta Ads', ''],
+                ['Contato comercial', 'Direcionado', ''],
+              ].map(([t, s, c], i) => (
+                <li class="dash__lead pop" style={`--d:${i + 5}`}>
+                  <span class:list={['dash__dot', c]} />
+                  <b>{t}</b>
+                  <span>{s}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <span class="ncard c__n1 pop float" style="--d:8;--fd:2">
+            <span class="ncard__ic ncard__dot">
+              <Icon name="bell" />
+            </span>
+            Novo lead <b>agora</b>
+          </span>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    v === 'D' && (
+      <div class="d container">
+        <div class="d__l">
+          <span class="tag tag--live pop">Marketing estratégico & mídia paga</span>
+          <h1 class="d__title">
+            <span class="mask">
+              <span>Do roteiro</span>
+            </span>
+            <span class="mask" style="--d:1">
+              <span>
+                ao <span class="hl" data-hl>resultado.</span>
+              </span>
+            </span>
+          </h1>
+        </div>
+
+        <div class="story reveal" style="--d:2" aria-label="Story do Instagram">
+          <div class="story__bg" aria-hidden="true">
+            <Image src={portrait} alt="" width={200} height={200} />
+          </div>
+          <div class="story__bars" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div class="story__head">
+            <span class="story__av">
+              <Image src={portrait} alt="" width={64} height={64} />
+            </span>
+            <b>jessiane.barros</b>
+            <span>2 h</span>
+          </div>
+          <div class="story__photo">
+            <Image src={portrait} alt={`${profile.name}, retrato`} width={400} height={400} loading="eager" />
+          </div>
+          <div class="story__sticker">
+            <span class="mono">Pergunta</span>
+            <b>Sua marca está falando com o público certo?</b>
+            <span class="story__answer">Toque para responder</span>
+          </div>
+          <a href="#projetos" class="story__link">
+            <Icon name="arrow-up-right" size={16} /> Ver projetos
+          </a>
+        </div>
+
+        <div class="d__r">
+          <p class="reveal" style="--d:3">{lead}</p>
+          <div class="d__cta reveal" style="--d:4">
+            <Btn href="#contato" icon="chat">Vamos conversar</Btn>
+          </div>
+          <div class="d__stats">
+            <span class="ncard pop float" style="--d:5;--fd:1">
+              <span class="ncard__ic">
+                <Icon name="eye" />
+              </span>
+              <b>1,1 mi</b> visualizações
+            </span>
+            <span class="ncard ncard--hl pop float" style="--d:6;--fd:2">
+              <span class="ncard__ic">
+                <Icon name="users" />
+              </span>
+              <b>566 mil</b> pessoas alcançadas
+            </span>
+            <span class="ncard ncard--dark pop float" style="--d:7;--fd:3">
+              <span class="ncard__ic">
+                <Icon name="video" />
+              </span>
+              Roteiro e <b>direção</b>
+            </span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: clip;
+  }
+  .hero h1 {
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+  }
+  .hero h1 .mask {
+    padding-bottom: 0.12em;
+    margin-bottom: -0.1em;
+  }
+  /* Máscaras do hero abrem no carregamento */
+  .hero :global(.mask) > span {
+    animation: rise 1.2s var(--ease-out) both;
+    animation-delay: calc(var(--d, 0) * 110ms + 150ms);
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  /* ---------- A: público certo ---------- */
+  .a {
+    position: relative;
+    display: grid;
+    min-height: 100svh;
+    padding: 130px 0 32px;
+  }
+  .a__crowd {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .a__ring {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: min(118vw, 1100px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+    border: 2px solid rgb(245 207 249 / 0.5);
+    box-shadow:
+      0 0 60px 6px rgb(245 207 249 / 0.18),
+      inset 0 0 60px 6px rgb(245 207 249 / 0.1);
+    mask: linear-gradient(115deg, #000 10%, transparent 45%, transparent 60%, #000 95%);
+    animation: spin 40s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .a__inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 26px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .a__inner > * {
+    pointer-events: auto;
+  }
+  .a__title {
+    font-size: clamp(3rem, 1rem + 7.4vw, 8.4rem);
+  }
+  .a__lead {
+    max-width: 50ch;
+    color: var(--text-soft);
+    font-size: var(--fs-lead);
+  }
+  .a__cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .a :global(.ncard) {
+    position: absolute;
+    z-index: 3;
+    display: none;
+  }
+  .a__n1 {
+    left: 4%;
+    top: 40%;
+  }
+  .a__n2 {
+    right: 5%;
+    top: 30%;
+  }
+  .a__n3 {
+    right: 9%;
+    top: 62%;
+  }
+  .a__foot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
+    margin-top: 48px;
+  }
+  .a__count {
+    display: grid;
+    gap: 6px;
+  }
+  .a__count .mono {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-soft);
+  }
+  .a__count i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pink-soft);
+    animation: live 1.8s infinite;
+  }
+  .a__count .num {
+    font-size: clamp(2.4rem, 1.4rem + 2.6vw, 3.8rem);
+  }
+  .a__pillars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .a__pillars li {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgb(253 248 244 / 0.08);
+    border: 1px solid var(--line);
+    font-size: 0.8rem;
+    backdrop-filter: blur(8px);
+  }
+  .a__pillars b {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--pink-soft);
+    margin-right: 4px;
+  }
+  @media (min-width: 1000px) {
+    .a :global(.ncard) {
+      display: inline-flex;
+    }
+  }
+
+  /* ---------- B: Instagram ---------- */
+  .b {
+    display: grid;
+    gap: 56px;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 130px 64px;
+  }
+  .b__text {
+    display: grid;
+    gap: 26px;
+    justify-items: start;
+  }
+  .b__title {
+    font-size: clamp(2.6rem, 1rem + 4vw, 5.2rem);
+  }
+  .b__lead {
+    max-width: 46ch;
+    color: var(--text-soft);
+    font-size: var(--fs-lead);
+  }
+  .b__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .b__hl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .b__hl a {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--text-soft);
+  }
+  .b__hl-ring {
+    padding: 2.5px;
+    border-radius: 50%;
+    background: conic-gradient(from 200deg, var(--pink-soft), var(--hot), var(--violet), var(--pink-soft));
+    transition: transform 0.5s var(--ease-out);
+  }
+  .b__hl-ring > span {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+    background: var(--night);
+    color: var(--pink-soft);
+  }
+  .b__hl a:hover .b__hl-ring {
+    transform: scale(1.08) rotate(-8deg);
+  }
+  .b__stage {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 400px);
+  }
+  .ig {
+    overflow: hidden;
+    border-radius: 22px;
+    background: #fff;
+    color: #111;
+    font-size: 0.84rem;
+    box-shadow:
+      0 40px 80px -30px rgb(0 0 0 / 0.7),
+      0 0 0 1px rgb(255 255 255 / 0.1);
+    rotate: 2deg;
+    transition: rotate 0.8s var(--ease-out);
+  }
+  .ig:hover {
+    rotate: 0deg;
+  }
+  .ig__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .ig__av {
+    padding: 2px;
+    border-radius: 50%;
+    background: conic-gradient(from 200deg, #f5cff9, #e0219f, #8a0bdf, #f5cff9);
+  }
+  .ig__av :global(img) {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    object-fit: cover;
+  }
+  .ig__who {
+    display: grid;
+    flex: 1;
+    line-height: 1.25;
+  }
+  .ig__who span {
+    font-size: 0.72rem;
+    color: #666;
+  }
+  .ig__photo {
+    position: relative;
+    aspect-ratio: 1;
+    cursor: pointer;
+  }
+  .ig__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ig__burst {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    opacity: 0;
+    transform: scale(0.3);
+    filter: drop-shadow(0 8px 20px rgb(0 0 0 / 0.35));
+  }
+  .ig__burst :global(svg) {
+    fill: #fff;
+  }
+  .ig__photo.is-liked .ig__burst {
+    animation: burst 1s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+  @keyframes burst {
+    20% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+  .ig__tagme {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    font-size: 0.62rem;
+  }
+  .ig__bar {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 14px 6px;
+  }
+  .ig__sp {
+    flex: 1;
+  }
+  .ig__heart {
+    display: grid;
+    color: #111;
+  }
+  .ig__heart :global(svg) {
+    transition:
+      fill 0.3s,
+      color 0.3s,
+      transform 0.4s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+  .b__stage:has(.is-liked) .ig__heart :global(svg) {
+    fill: #e0219f;
+    color: #e0219f;
+    transform: scale(1.15);
+  }
+  .ig__likes {
+    padding: 0 14px;
+  }
+  .ig__cap {
+    padding: 4px 14px 16px;
+    color: #222;
+  }
+  .ig__cap span {
+    color: #7404bf;
+  }
+  .b__stage :global(.ncard) {
+    position: absolute;
+    z-index: 2;
+  }
+  .b__n1 {
+    left: -16%;
+    top: 16%;
+  }
+  .b__n2 {
+    right: -14%;
+    top: 46%;
+  }
+  .b__n3 {
+    left: -12%;
+    bottom: 34%;
+  }
+  @media (max-width: 999px) {
+    .b__n1 {
+      left: -4px;
+      top: -18px;
+    }
+    .b__n2 {
+      right: -4px;
+    }
+    .b__n3 {
+      left: -4px;
+      bottom: -18px;
+    }
+  }
+  @media (min-width: 1000px) {
+    .b {
+      grid-template-columns: 1.15fr 1fr;
+      gap: 6vw;
+    }
+  }
+
+  /* ---------- C: painel ---------- */
+  .c {
+    display: grid;
+    gap: 56px;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 130px 64px;
+  }
+  .c__text {
+    display: grid;
+    gap: 26px;
+    justify-items: start;
+  }
+  .c__title {
+    font-size: clamp(2.6rem, 1rem + 3.8vw, 5rem);
+  }
+  .c__lead {
+    max-width: 44ch;
+    color: var(--text-soft);
+    font-size: var(--fs-lead);
+  }
+  .c__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .dash {
+    position: relative;
+    padding: 16px;
+    border-radius: 28px;
+    background: var(--night);
+    border: 1px solid var(--line);
+    box-shadow: 0 40px 100px -40px rgb(0 0 0 / 0.8);
+  }
+  .dash__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px 16px;
+  }
+  .dash__brand {
+    font-size: 1.6rem;
+    color: var(--pink-soft);
+  }
+  .dash__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-soft);
+  }
+  .dash__live i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--hot);
+    animation: live 1.8s infinite;
+  }
+  .dash__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .dash__card {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 18px;
+    border-radius: 18px;
+    background: rgb(253 248 244 / 0.05);
+    border: 1px solid rgb(253 248 244 / 0.07);
+  }
+  .dash__card .mono {
+    font-size: 0.64rem;
+    color: var(--text-faint);
+  }
+  .dash__card--big {
+    grid-column: 1 / -1;
+    background: var(--pink-soft);
+    color: var(--night);
+  }
+  .dash__card--big .mono {
+    color: rgb(22 0 37 / 0.6);
+  }
+  .dash__big {
+    font-size: clamp(2.6rem, 1.6rem + 2.4vw, 3.6rem);
+  }
+  .dash__mid {
+    font-size: 2rem;
+  }
+  .dash__bars {
+    display: flex;
+    align-items: end;
+    gap: 6px;
+    height: 70px;
+  }
+  .dash__bars span {
+    flex: 1;
+    height: var(--h);
+    border-radius: 6px 6px 2px 2px;
+    background: var(--night);
+    opacity: 0.85;
+    transform-origin: bottom;
+    animation: bar 1.2s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 80ms + 600ms);
+  }
+  .dash__bars span:last-child {
+    background: var(--hot);
+  }
+  @keyframes bar {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  .dash__gauge {
+    width: 100%;
+    max-width: 150px;
+  }
+  .dash__gauge path {
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+  .dash__g-bg {
+    stroke: rgb(253 248 244 / 0.1);
+  }
+  .dash__g-fg {
+    stroke: var(--pink-soft);
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: gauge 2s var(--ease-out) 0.8s forwards;
+  }
+  @keyframes gauge {
+    to {
+      stroke-dashoffset: 22;
+    }
+  }
+  .dash__spark {
+    width: 100%;
+  }
+  .dash__spark path {
+    fill: none;
+    stroke: var(--pink-soft);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: draw 2s var(--ease-out) 1s forwards;
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .dash__leads {
+    grid-column: 1 / -1;
+    gap: 8px;
+  }
+  .dash__lead {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgb(253 248 244 / 0.05);
+    font-size: 0.84rem;
+  }
+  .dash__lead b {
+    font-weight: 500;
+  }
+  .dash__lead > span:last-child {
+    font-size: 0.72rem;
+    color: var(--text-faint);
+  }
+  .dash__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pink-soft);
+  }
+  .dash__dot.hot {
+    background: var(--hot);
+    box-shadow: 0 0 0 4px rgb(224 33 159 / 0.25);
+  }
+  .dash :global(.c__n1) {
+    position: absolute;
+    left: -24px;
+    top: -18px;
+  }
+  @media (min-width: 1000px) {
+    .c {
+      grid-template-columns: 1fr 1fr;
+      gap: 5vw;
+    }
+    .dash {
+      rotate: -1.5deg;
+    }
+  }
+
+  /* ---------- D: stories ---------- */
+  .d {
+    display: grid;
+    gap: 40px;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 130px 64px;
+  }
+  .d__l {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+  .d__title {
+    font-size: clamp(3rem, 1rem + 5.6vw, 7rem);
+  }
+  .d__r {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+  .d__r p {
+    max-width: 36ch;
+    color: var(--text-soft);
+    font-size: var(--fs-lead);
+  }
+  .d__stats {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+  }
+  .story {
+    position: relative;
+    justify-self: center;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto auto;
+    gap: 10px;
+    width: min(100%, 320px);
+    aspect-ratio: 9 / 16;
+    padding: 12px;
+    overflow: hidden;
+    border-radius: 34px;
+    border: 6px solid #0b0012;
+    background: #2a0a3f;
+    color: #fff;
+    box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.8);
+  }
+  .story__bg {
+    position: absolute;
+    inset: -20%;
+    z-index: 0;
+  }
+  .story__bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(28px) saturate(1.4) brightness(0.7);
+  }
+  .story > *:not(.story__bg) {
+    position: relative;
+    z-index: 1;
+  }
+  .story__bars {
+    display: flex;
+    gap: 4px;
+  }
+  .story__bars span {
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.35);
+    overflow: hidden;
+    position: relative;
+  }
+  .story__bars span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: storybar 15s linear infinite;
+  }
+  .story__bars span:nth-child(2)::after {
+    animation-name: storybar2;
+  }
+  .story__bars span:nth-child(3)::after {
+    animation-name: storybar3;
+  }
+  @keyframes storybar {
+    0% {
+      transform: scaleX(0);
+    }
+    33%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes storybar2 {
+    0%,
+    33% {
+      transform: scaleX(0);
+    }
+    66%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes storybar3 {
+    0%,
+    66% {
+      transform: scaleX(0);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+  .story__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+  }
+  .story__head > span:last-child {
+    opacity: 0.7;
+  }
+  .story__av :global(img) {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+  }
+  .story__photo {
+    align-self: center;
+  }
+  .story__photo :global(img) {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 16px;
+    rotate: -3deg;
+    box-shadow: 0 20px 40px -16px rgb(0 0 0 / 0.6);
+  }
+  .story__sticker {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    margin: -40px 14px 0;
+    padding: 14px;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--night);
+    text-align: center;
+    font-size: 0.86rem;
+    line-height: 1.25;
+    rotate: 2deg;
+    box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.5);
+  }
+  .story__sticker .mono {
+    font-size: 0.6rem;
+    color: var(--hot);
+  }
+  .story__answer {
+    width: 100%;
+    padding: 8px;
+    border-radius: 10px;
+    background: #f1ecf3;
+    color: #8a8290;
+    font-size: 0.74rem;
+  }
+  .story__link {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--violet-700);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .story__link:hover {
+    transform: scale(1.06);
+  }
+  @media (min-width: 1000px) {
+    .d {
+      grid-template-columns: 1.2fr auto 0.9fr;
+      gap: 4vw;
+    }
+  }
+</style>
+
+<script>
+  import { initCrowds } from '../../scripts/crowd';
+  initCrowds();
+  addEventListener('variant-change', () => initCrowds());
+
+  // Instagram: duplo toque/clique na foto curte o post
+  document.querySelectorAll<HTMLElement>('[data-ig-like]').forEach((ph) => {
+    const like = () => {
+      ph.classList.remove('is-liked');
+      void ph.offsetWidth;
+      ph.classList.add('is-liked');
+    };
+    ph.addEventListener('dblclick', like);
+    let last = 0;
+    ph.addEventListener('pointerup', (e) => {
+      if (e.pointerType !== 'touch') return;
+      const now = Date.now();
+      if (now - last < 320) like();
+      last = now;
+    });
+    // curte sozinho na primeira vez que aparece
+    new IntersectionObserver(([en], io) => {
+      if (en.isIntersecting) {
+        setTimeout(like, 1400);
+        io.disconnect();
+      }
+    }).observe(ph);
+  });
+</script>

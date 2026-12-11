@@ -1,0 +1,27 @@
+---
+/** Botão-pílula com ícone em círculo; no hover inverte as cores e mostra o badge "+1". */
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  href: string;
+  icon?: IconName;
+  variant?: 'solid' | 'ghost';
+  size?: 'md' | 'sm';
+  badge?: string;
+  external?: boolean;
+  class?: string;
+}
+const { href, icon = 'arrow-up-right', variant = 'solid', size = 'md', badge = '+1', external = false, class: cls } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={['bx', variant === 'ghost' && 'bx--ghost', size === 'sm' && 'bx--sm', cls]}
+  {...external ? { target: '_blank', rel: 'noopener noreferrer' } : {}}
+>
+  <span class="bx__label"><slot /></span>
+  <span class="bx__ic">
+    <Icon name={icon} />
+    <span class="bx__badge" aria-hidden="true">{badge}</span>
+  </span>
+</a>

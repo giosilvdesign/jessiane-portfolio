@@ -1,0 +1,212 @@
+---
+/**
+ * Comparação de versões: o site completo, com um seletor A/B/C/D
+ * no canto superior direito de cada seção.
+ * A escolha fica no endereço (?hero=B&sobre=C…) e pode ser compartilhada.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import Diferencial from '../components/sections/Diferencial.astro';
+import Sobre from '../components/sections/Sobre.astro';
+import Metodo from '../components/sections/Metodo.astro';
+import Projetos from '../components/sections/Projetos.astro';
+import Competencias from '../components/sections/Competencias.astro';
+import Contato from '../components/sections/Contato.astro';
+
+const variants = ['A', 'B', 'C', 'D'] as const;
+const groups = [
+  { id: 'hero', name: 'Hero', C: Hero, notes: ['Público certo', 'Post do Instagram', 'Painel ao vivo', 'Stories'] },
+  { id: 'diferencial', name: 'Diferencial', C: Diferencial, notes: ['Multidão', 'Radar', 'Funil real', 'Alvo'] },
+  { id: 'sobre', name: 'Sobre', C: Sobre, notes: ['Antes e depois', 'Interruptor', 'Perfil', 'Manifesto'] },
+  { id: 'projetos', name: 'Projetos', C: Projetos, notes: ['Acordeão', 'Resultados', 'Grade animada', 'Galeria'] },
+  { id: 'metodo', name: 'Método', C: Metodo, notes: ['Ciclo', 'Cards', 'Anel no scroll', 'Quadro de tarefas'] },
+  { id: 'competencias', name: 'Competências', C: Competencias, notes: ['Cards + faixa', 'Abas', 'Órbita', 'Tela de apps'] },
+  { id: 'contato', name: 'Contato', C: Contato, notes: ['Notificações', 'Direct', 'CTA gigante', 'E-mail'] },
+];
+---
+
+<BaseLayout title="Versões · Jessiane Barros">
+  <meta slot="head" name="robots" content="noindex" />
+
+  {
+    groups.map((g, gi) => (
+      <div class:list={['vs', gi === 0 && 'vs--first']} id={g.id} data-vs={g.id}>
+        <div class="vs__switch" role="group" aria-label={`Versões da seção ${g.name}`}>
+          <span class="vs__name">
+            {g.name} · <span data-vs-note>{g.notes[0]}</span>
+          </span>
+          <span class="vs__btns">
+            {variants.map((v, i) => (
+              <button type="button" data-pick={v} data-note={g.notes[i]} aria-pressed={v === 'A' ? 'true' : 'false'} title={g.notes[i]}>
+                {v}
+              </button>
+            ))}
+          </span>
+        </div>
+        {variants.map((v) => (
+          <div class="vs__v" data-v={v} hidden={v !== 'A'}>
+            <g.C v={v} anchor={false} />
+          </div>
+        ))}
+      </div>
+    ))
+  }
+
+  <div class="pick" data-pick-bar>
+    <span class="pick__label">Sua seleção</span>
+    <span class="pick__list" data-pick-list></span>
+    <button type="button" class="pick__copy" data-copy>Copiar</button>
+  </div>
+</BaseLayout>
+
+<style>
+  .vs {
+    position: relative;
+  }
+  .vs__switch {
+    position: absolute;
+    top: 20px;
+    right: var(--gutter);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 6px 6px 16px;
+    border-radius: 999px;
+    background: rgb(22 0 37 / 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--cream);
+    box-shadow: 0 10px 30px -12px rgb(22 0 37 / 0.5);
+  }
+  .vs--first .vs__switch {
+    top: 84px;
+  }
+  .vs__name {
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .vs__name span {
+    color: rgb(253 248 244 / 0.6);
+  }
+  .vs__btns {
+    display: flex;
+    gap: 4px;
+  }
+  .vs__btns button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--cream);
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .vs__btns button:hover {
+    background: rgb(253 248 244 / 0.14);
+  }
+  .vs__btns button[aria-pressed='true'] {
+    background: var(--pink-soft);
+    color: var(--violet-900);
+  }
+  @media (max-width: 640px) {
+    .vs__name span {
+      display: none;
+    }
+  }
+
+  .pick {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    z-index: 85;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100% - 24px);
+    padding: 8px 8px 8px 18px;
+    border-radius: 999px;
+    background: var(--night);
+    color: var(--cream);
+    font-size: 0.82rem;
+    translate: -50% 0;
+    box-shadow: 0 16px 40px -16px rgb(22 0 37 / 0.6);
+  }
+  .pick__label {
+    color: rgb(253 248 244 / 0.6);
+    white-space: nowrap;
+  }
+  .pick__list {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .pick__copy {
+    flex: none;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--violet-900);
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  const names: Record<string, string> = {};
+  const state: Record<string, string> = {};
+  const params = new URLSearchParams(location.search);
+  const listEl = document.querySelector<HTMLElement>('[data-pick-list]');
+  const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy]');
+
+  const summary = () =>
+    Object.keys(state)
+      .map((k) => `${names[k]} ${state[k]}`)
+      .join(' · ');
+
+  const render = () => {
+    if (listEl) listEl.textContent = summary();
+    const q = new URLSearchParams(state);
+    history.replaceState(null, '', `${location.pathname}?${q}${location.hash}`);
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-vs]').forEach((root) => {
+    const id = root.dataset.vs!;
+    names[id] = root.querySelector('.vs__name')!.firstChild!.textContent!.replace('·', '').trim();
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pick]'));
+    const note = root.querySelector<HTMLElement>('[data-vs-note]');
+
+    const show = (v: string) => {
+      state[id] = v;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === v)));
+      const btn = buttons.find((b) => b.dataset.pick === v);
+      if (note && btn) note.textContent = btn.dataset.note ?? '';
+      root.querySelectorAll<HTMLElement>('.vs__v').forEach((el) => {
+        const on = el.dataset.v === v;
+        el.hidden = !on;
+        if (on) el.querySelectorAll('.reveal, .mask').forEach((r) => r.classList.add('is-visible'));
+      });
+      dispatchEvent(new Event('variant-change'));
+      render();
+    };
+
+    buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.pick!)));
+    const initial = (params.get(id) ?? 'A').toUpperCase();
+    show(['A', 'B', 'C', 'D'].includes(initial) ? initial : 'A');
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(summary());
+      copyBtn.textContent = 'Copiado';
+      setTimeout(() => (copyBtn.textContent = 'Copiar'), 1600);
+    } catch {
+      copyBtn.textContent = 'Selecione o texto';
+    }
+  });
+</script>

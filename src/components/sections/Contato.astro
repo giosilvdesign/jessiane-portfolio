@@ -1,0 +1,922 @@
+---
+/**
+ * Contato (CTA final) — fundo roxo. Versões:
+ * A Celular: tela de bloqueio com notificações chegando
+ * B Direct: conversa que vai sendo digitada + respostas rápidas
+ * C CTA gigante com selo giratório + canais
+ * D E-mail: janela de mensagem que se escreve sozinha
+ */
+import { Image } from 'astro:assets';
+import portrait from '../../assets/jessiane.jpg';
+import Btn from '../ui/Btn.astro';
+import Icon, { type IconName } from '../ui/Icon.astro';
+import Logo from '../Logo.astro';
+import { profile } from '../../data/site';
+
+interface Props {
+  v?: 'A' | 'B' | 'C' | 'D';
+  anchor?: boolean;
+}
+const { v = 'A', anchor = true } = Astro.props;
+
+const channels: { label: string; detail: string; href: string; icon: IconName; external: boolean }[] = [
+  { label: 'WhatsApp', detail: 'Mensagem direta', href: profile.whatsapp, icon: 'whatsapp', external: true },
+  { label: 'E-mail', detail: profile.email, href: `mailto:${profile.email}`, icon: 'mail', external: false },
+  { label: 'LinkedIn', detail: 'Perfil profissional', href: profile.linkedin, icon: 'linkedin', external: true },
+];
+const notes: { app: string; icon: IconName; title: string; text: string; time: string }[] = [
+  { app: 'WhatsApp', icon: 'whatsapp', title: 'Jessiane Barros', text: 'Oi! Vamos conversar sobre o seu projeto?', time: 'agora' },
+  { app: 'Meta Ads', icon: 'megaphone', title: 'Campanha ativa', text: 'Seu público certo está vendo o anúncio.', time: '2 min' },
+  { app: 'CRM', icon: 'users', title: 'Novo lead qualificado', text: 'Perfil aderente, direcionado para vendas.', time: '5 min' },
+  { app: 'LinkedIn', icon: 'linkedin', title: 'Nova conexão', text: 'Jessiane Barros aceitou seu convite.', time: '9 min' },
+];
+const chat = [
+  { me: false, t: 'Oi, Jessiane! Vi seu portfólio.' },
+  { me: false, t: 'Preciso de uma estratégia para a minha marca.' },
+  { me: true, t: 'Que bom! Me conta sobre o negócio e o objetivo.' },
+  { me: true, t: 'A gente começa entendendo antes de anunciar.' },
+];
+const ext = (c: { external: boolean }) => (c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+const mailBody = 'Olá, Jessiane! Vi seu portfólio e gostaria de conversar sobre a estratégia de marketing da minha marca.';
+---
+
+<section class:list={['sec t-roxo ct', `ct--${v.toLowerCase()}`]} id={anchor ? 'contato' : undefined}>
+  <div class="container">
+    {
+      v === 'A' && (
+        <div class="a">
+          <div class="a__text">
+            <span class="tag">(06) Contato</span>
+            <div class="a__big">
+              <span class="num" data-count="566261">
+                566.261
+              </span>
+              <span>
+                pessoas alcançadas
+                <br />
+                em uma única campanha
+              </span>
+            </div>
+            <h2 class="title">
+              <span class="mask"><span>Agora, a próxima</span></span>
+              <span class="mask" style="--d:1">
+                <span>
+                  é a <span class="hl" data-hl>sua</span>.
+                </span>
+              </span>
+            </h2>
+            <p class="reveal">Conte o que sua marca precisa. A gente começa pelo negócio, não pelo anúncio.</p>
+            <div class="a__cta reveal" style="--d:1">
+              <Btn href={profile.whatsapp} icon="whatsapp" external>
+                Chamar no WhatsApp
+              </Btn>
+              <Btn href={`mailto:${profile.email}`} icon="mail" variant="ghost">
+                Enviar e-mail
+              </Btn>
+            </div>
+          </div>
+
+          <div class="phone reveal" style="--d:1" data-lock>
+            <span class="phone__island" />
+            <div class="phone__status mono">
+              <span data-lock-time>09:41</span>
+              <span>
+                <Icon name="wifi" size={14} />
+                <Icon name="battery" size={18} />
+              </span>
+            </div>
+            <div class="phone__clock">
+              <span class="mono" data-lock-date>
+                quinta-feira, 11 de dezembro
+              </span>
+              <b data-lock-big>09:41</b>
+            </div>
+            <ul role="list" class="phone__notes">
+              {notes.map((n, i) => (
+                <li class="note" style={`--i:${i}`}>
+                  <span class="note__ic">
+                    <Icon name={n.icon} size={18} />
+                  </span>
+                  <span class="note__body">
+                    <span class="note__top">
+                      <span class="mono">{n.app}</span>
+                      <span>{n.time}</span>
+                    </span>
+                    <b>{n.title}</b>
+                    <span>{n.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <span class="phone__bar" />
+          </div>
+        </div>
+      )
+    }
+
+    {
+      v === 'B' && (
+        <div class="b">
+          <div class="b__text">
+            <span class="tag">(06) Contato</span>
+            <h2 class="title">
+              <span class="mask"><span>Manda uma</span></span>
+              <span class="mask" style="--d:1">
+                <span>
+                  <span class="hl" data-hl>mensagem</span>.
+                </span>
+              </span>
+            </h2>
+            <p class="reveal">Respondo pessoalmente. Conte sobre a sua marca, o momento e o objetivo.</p>
+          </div>
+          <div class="dm reveal" style="--d:1" data-chat>
+            <header class="dm__head">
+              <span class="dm__av">
+                <Image src={portrait} alt="" width={80} height={80} />
+                <i />
+              </span>
+              <span>
+                <b>jessiane.barros</b>
+                <span>Online agora</span>
+              </span>
+              <Icon name="video" size={20} />
+            </header>
+            <ul role="list" class="dm__msgs">
+              {chat.map((m, i) => (
+                <li class:list={['dm__msg', m.me && 'dm__msg--me']} data-msg={i}>
+                  {m.t}
+                </li>
+              ))}
+              <li class="dm__typing" data-typing>
+                <i />
+                <i />
+                <i />
+              </li>
+            </ul>
+            <div class="dm__replies">
+              {channels.map((c) => (
+                <a href={c.href} {...ext(c)}>
+                  <Icon name={c.icon} size={16} />
+                  {c.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      v === 'C' && (
+        <div class="c">
+          <span class="tag">(06) Contato</span>
+          <h2 class="c__title">
+            <span class="mask">
+              <span>Vamos</span>
+            </span>
+            <span class="mask" style="--d:1">
+              <span>
+                <span class="hl" data-hl>conversar?</span>
+              </span>
+            </span>
+          </h2>
+          <a href={profile.whatsapp} class="c__seal" {...ext({ external: true })} aria-label="Chamar no WhatsApp">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <path id="seal-path" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0" />
+              </defs>
+              <text>
+                <textPath href="#seal-path">FALE COMIGO • FALE COMIGO • FALE COMIGO • </textPath>
+              </text>
+            </svg>
+            <span class="c__arrow">
+              <Icon name="arrow-up-right" size={30} />
+            </span>
+          </a>
+          <ul role="list" class="c__channels">
+            {channels.map((c, i) => (
+              <li class="reveal" style={`--d:${i}`}>
+                <a href={c.href} {...ext(c)}>
+                  <span class="ico">
+                    <Icon name={c.icon} />
+                  </span>
+                  <span>
+                    <b>{c.label}</b>
+                    <span>{c.detail}</span>
+                  </span>
+                  <Icon name="arrow-up-right" size={18} class="c__go" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      v === 'D' && (
+        <div class="d">
+          <div class="d__text">
+            <span class="tag">(06) Contato</span>
+            <h2 class="title">
+              <span class="mask"><span>Sua marca,</span></span>
+              <span class="mask" style="--d:1">
+                <span>
+                  <span class="hl" data-hl>próximo</span> case.
+                </span>
+              </span>
+            </h2>
+            <ul role="list" class="d__side">
+              {channels
+                .filter((c) => c.label !== 'E-mail')
+                .map((c) => (
+                  <li>
+                    <Btn href={c.href} icon={c.icon} variant="ghost" size="sm" external={c.external}>
+                      {c.label}
+                    </Btn>
+                  </li>
+                ))}
+            </ul>
+          </div>
+          <div class="mail reveal" style="--d:1" data-mail>
+            <div class="mail__bar">
+              <span class="mail__dots">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span class="mono">Nova mensagem</span>
+            </div>
+            <div class="mail__row">
+              <span class="mono">Para</span>
+              <span class="mail__to">
+                <span class="mail__logo">
+                  <Logo />
+                </span>
+                {profile.email}
+              </span>
+            </div>
+            <div class="mail__row">
+              <span class="mono">Assunto</span>
+              <b>Estratégia para a minha marca</b>
+            </div>
+            <p class="mail__body">
+              <span data-type={mailBody}>{mailBody}</span>
+              <i class="mail__caret" />
+            </p>
+            <div class="mail__foot">
+              <Btn
+                href={`mailto:${profile.email}?subject=${encodeURIComponent('Estratégia para a minha marca')}&body=${encodeURIComponent(mailBody)}`}
+                icon="send"
+              >
+                Enviar
+              </Btn>
+              <span class="mail__tools" aria-hidden="true">
+                <Icon name="image" size={18} />
+                <Icon name="pin" size={18} />
+              </span>
+            </div>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .ct .title {
+    font-size: clamp(2.6rem, 1rem + 4.4vw, 5.4rem);
+  }
+
+  /* ---------- A: celular ---------- */
+  .a {
+    display: grid;
+    gap: 56px;
+    align-items: center;
+    padding: clamp(24px, 4vw, 64px);
+    border-radius: 40px;
+    background: var(--cream);
+    color: var(--night);
+    --text-soft: rgb(22 0 37 / 0.66);
+    --line: rgb(22 0 37 / 0.14);
+    --surface: #fff;
+    --bg: var(--cream);
+    --text: var(--night);
+  }
+  .a .title {
+    font-size: clamp(2.4rem, 1rem + 3.2vw, 4.4rem);
+  }
+  .a__text {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+  .a__big {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .a__big .num {
+    font-size: clamp(3rem, 2rem + 3vw, 4.8rem);
+  }
+  .a__big > span:last-child {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    line-height: 1.5;
+  }
+  .a__text > p {
+    max-width: 40ch;
+    color: var(--text-soft);
+  }
+  .a__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .a__cta :global(.bx--ghost) {
+    --bx-ink: var(--night);
+  }
+  .phone {
+    position: relative;
+    justify-self: center;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 12px;
+    width: min(100%, 340px);
+    aspect-ratio: 9 / 18.5;
+    padding: 14px 14px 10px;
+    border-radius: 46px;
+    border: 8px solid #0b0012;
+    background: radial-gradient(90% 60% at 50% 100%, rgb(213 91 207 / 0.55), transparent 70%), var(--night);
+    color: #fff;
+    box-shadow: 0 50px 90px -40px rgb(22 0 37 / 0.8);
+  }
+  .phone__island {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 96px;
+    height: 28px;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: #000;
+  }
+  .phone__status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 10px 0;
+    font-size: 0.72rem;
+    text-transform: none;
+  }
+  .phone__status span:last-child {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .phone__clock {
+    display: grid;
+    justify-items: center;
+    margin-top: 18px;
+  }
+  .phone__clock .mono {
+    font-size: 0.68rem;
+    text-transform: none;
+    opacity: 0.8;
+  }
+  .phone__clock b {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 4.4rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .phone__notes {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .note {
+    display: flex;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.9);
+    color: var(--night);
+    font-size: 0.74rem;
+    line-height: 1.3;
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    transform: translateY(-20px) scale(0.94);
+  }
+  .phone.is-on .note {
+    animation: note-in 0.8s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+    animation-delay: calc(var(--i) * 1.1s + 0.4s);
+  }
+  @keyframes note-in {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .note__ic {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--night);
+    color: var(--pink-soft);
+  }
+  .note__body {
+    display: grid;
+    flex: 1;
+  }
+  .note__top {
+    display: flex;
+    justify-content: space-between;
+    color: rgb(22 0 37 / 0.5);
+    font-size: 0.64rem;
+  }
+  .note__top .mono {
+    font-size: 0.58rem;
+  }
+  .note b {
+    font-weight: 600;
+  }
+  .phone__bar {
+    justify-self: center;
+    width: 120px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.7);
+  }
+  @media (min-width: 1000px) {
+    .a {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+
+  /* ---------- B: direct ---------- */
+  .b {
+    display: grid;
+    gap: 48px;
+    align-items: center;
+  }
+  .b__text {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+  .b__text p {
+    max-width: 40ch;
+    color: var(--text-soft);
+    font-size: var(--fs-lead);
+  }
+  .dm {
+    justify-self: center;
+    display: grid;
+    width: min(100%, 440px);
+    overflow: hidden;
+    border-radius: 28px;
+    background: #fff;
+    color: var(--night);
+    box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.8);
+  }
+  .dm__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #eee;
+  }
+  .dm__head > span:nth-child(2) {
+    display: grid;
+    flex: 1;
+    line-height: 1.25;
+    font-size: 0.86rem;
+  }
+  .dm__head > span:nth-child(2) span {
+    font-size: 0.72rem;
+    color: #2a9d5b;
+  }
+  .dm__av {
+    position: relative;
+  }
+  .dm__av :global(img) {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .dm__av i {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #2ac06b;
+    border: 2px solid #fff;
+  }
+  .dm__msgs {
+    display: grid;
+    align-content: end;
+    gap: 6px;
+    min-height: 300px;
+    padding: 18px;
+    background: #fbf8fc;
+  }
+  .dm__msg {
+    max-width: 78%;
+    padding: 10px 14px;
+    border-radius: 20px 20px 20px 6px;
+    background: #efe8f2;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    display: none;
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    transform-origin: bottom left;
+  }
+  .dm__msg--me {
+    justify-self: end;
+    border-radius: 20px 20px 6px 20px;
+    background: linear-gradient(135deg, var(--violet-700), var(--magenta));
+    color: #fff;
+    transform-origin: bottom right;
+  }
+  .dm__msg.is-in {
+    display: block;
+    animation: msg 0.5s cubic-bezier(0.34, 1.5, 0.64, 1) forwards;
+  }
+  @keyframes msg {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .dm__typing {
+    display: none;
+    justify-self: end;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: #efe8f2;
+  }
+  .dm__typing.is-on {
+    display: flex;
+  }
+  .dm__typing i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #9a8ea0;
+    animation: typing 1s infinite;
+  }
+  .dm__typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .dm__typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @keyframes typing {
+    50% {
+      translate: 0 -4px;
+      opacity: 0.5;
+    }
+  }
+  .dm__replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 18px 18px;
+    border-top: 1px solid #eee;
+  }
+  .dm__replies a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--violet-700);
+    color: var(--violet-700);
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .dm__replies a:hover {
+    background: var(--violet-700);
+    color: #fff;
+  }
+  @media (min-width: 1000px) {
+    .b {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* ---------- C: CTA gigante ---------- */
+  .c {
+    position: relative;
+    display: grid;
+    gap: 28px;
+    justify-items: start;
+  }
+  .c__title {
+    font-size: clamp(4rem, 1rem + 11vw, 13rem);
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+  }
+  .c__title .mask {
+    padding-bottom: 0.1em;
+  }
+  .c__seal {
+    position: absolute;
+    right: 0;
+    top: 10%;
+    display: grid;
+    place-items: center;
+    width: clamp(140px, 16vw, 220px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--pink-soft);
+    color: var(--night);
+    transition: scale 0.5s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+  .c__seal svg {
+    position: absolute;
+    inset: 0;
+    animation: spin 16s linear infinite;
+  }
+  .c__seal text {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 3px;
+    fill: currentColor;
+  }
+  .c__arrow {
+    display: grid;
+    place-items: center;
+    width: 44%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--night);
+    color: var(--pink-soft);
+    transition: rotate 0.5s var(--ease-out);
+  }
+  .c__seal:hover {
+    scale: 1.06;
+  }
+  .c__seal:hover .c__arrow {
+    rotate: 45deg;
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .c__channels {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    margin-top: 24px;
+  }
+  .c__channels a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px 14px 14px;
+    border-radius: 24px;
+    background: rgb(253 248 244 / 0.05);
+    border: 1px solid var(--line);
+    transition:
+      background-color 0.4s,
+      color 0.4s;
+  }
+  .c__channels a > span:nth-child(2) {
+    display: grid;
+    flex: 1;
+  }
+  .c__channels b {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.3rem;
+  }
+  .c__channels a > span:nth-child(2) span {
+    font-size: 0.86rem;
+    color: var(--text-soft);
+  }
+  .c__channels a:hover {
+    background: var(--cream);
+    color: var(--night);
+  }
+  .c__channels a:hover > span:nth-child(2) span {
+    color: rgb(22 0 37 / 0.6);
+  }
+  .c__channels :global(.c__go) {
+    transition: transform 0.5s var(--ease-out);
+  }
+  .c__channels a:hover :global(.c__go) {
+    transform: rotate(45deg);
+  }
+  @media (min-width: 900px) {
+    .c__channels {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 699px) {
+    .c__seal {
+      position: relative;
+      top: 0;
+    }
+  }
+
+  /* ---------- D: e-mail ---------- */
+  .d {
+    display: grid;
+    gap: 48px;
+    align-items: center;
+  }
+  .d__text {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+  .d__side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .mail {
+    display: grid;
+    overflow: hidden;
+    border-radius: 24px;
+    background: #fff;
+    color: var(--night);
+    box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.8);
+  }
+  .mail__bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: var(--night);
+    color: rgb(253 248 244 / 0.7);
+  }
+  .mail__dots {
+    display: flex;
+    gap: 6px;
+  }
+  .mail__dots i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--hot);
+  }
+  .mail__dots i:nth-child(2) {
+    background: var(--orchid);
+  }
+  .mail__dots i:nth-child(3) {
+    background: var(--pink-soft);
+  }
+  .mail__row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #eee;
+    font-size: 0.92rem;
+  }
+  .mail__row .mono {
+    width: 60px;
+    color: #999;
+    font-size: 0.66rem;
+  }
+  .mail__to {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px 4px 6px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+  }
+  .mail__logo {
+    font-size: 1.1rem;
+    color: var(--violet-700);
+  }
+  .mail__body {
+    min-height: 170px;
+    padding: 20px;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .mail__caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: var(--violet-700);
+    animation: caret 1s steps(1) infinite;
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  .mail__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px 16px;
+  }
+  .mail__foot :global(.bx) {
+    --bx-bg: var(--night);
+    --bx-ink: var(--cream);
+  }
+  .mail__tools {
+    display: flex;
+    gap: 14px;
+    color: #999;
+  }
+  @media (min-width: 1000px) {
+    .d {
+      grid-template-columns: 1fr 1.1fr;
+    }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const onView = (el: Element, fn: () => void, threshold = 0.35) =>
+    new IntersectionObserver(([en], io) => {
+      if (en.isIntersecting) {
+        io.disconnect();
+        fn();
+      }
+    }, { threshold }).observe(el);
+
+  // A: hora real na tela de bloqueio + notificações ao aparecer
+  document.querySelectorAll<HTMLElement>('[data-lock]').forEach((ph) => {
+    const now = new Date();
+    const hm = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(now);
+    const day = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }).format(now);
+    ph.querySelectorAll('[data-lock-time], [data-lock-big]').forEach((e) => (e.textContent = hm));
+    const d = ph.querySelector('[data-lock-date]');
+    if (d) d.textContent = day;
+    onView(ph, () => ph.classList.add('is-on'));
+  });
+
+  // B: conversa aparecendo, com "digitando..."
+  document.querySelectorAll<HTMLElement>('[data-chat]').forEach((root) => {
+    const msgs = Array.from(root.querySelectorAll<HTMLElement>('[data-msg]'));
+    const typing = root.querySelector<HTMLElement>('[data-typing]');
+    if (reduce) return msgs.forEach((m) => m.classList.add('is-in'));
+    onView(root, () => {
+      let i = 0;
+      const next = () => {
+        if (i >= msgs.length) return;
+        const m = msgs[i];
+        const mine = m.classList.contains('dm__msg--me');
+        if (mine && typing) {
+          typing.classList.add('is-on');
+          m.before(typing);
+          setTimeout(() => {
+            typing.classList.remove('is-on');
+            m.classList.add('is-in');
+            i++;
+            setTimeout(next, 500);
+          }, 1300);
+        } else {
+          m.classList.add('is-in');
+          i++;
+          setTimeout(next, 700);
+        }
+      };
+      setTimeout(next, 400);
+    });
+  });
+
+  // D: o corpo do e-mail se escreve sozinho
+  document.querySelectorAll<HTMLElement>('[data-mail]').forEach((root) => {
+    const el = root.querySelector<HTMLElement>('[data-type]');
+    if (!el || reduce) return;
+    const full = el.dataset.type ?? '';
+    el.textContent = '';
+    onView(root, () => {
+      let i = 0;
+      const tick = () => {
+        el.textContent = full.slice(0, ++i);
+        if (i < full.length) setTimeout(tick, 22 + Math.random() * 40);
+      };
+      setTimeout(tick, 500);
+    });
+  });
+</script>
